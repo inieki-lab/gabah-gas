@@ -7,7 +7,7 @@ import { validateAssetLocation, resolveAssetLocationIdByText } from './asset-loc
 import { persistDataStore, reserveAssetNumberSequence, isPostgresPersistenceActive, isPostgresFailureLatched } from './persistence';
 import { requestContext } from './requestContext';
 import { canSeeContract } from './contracts';
-import { isSuperadminActor, isAuditorActor, isReadOnlyActor, getUserRbacPolicies, hasRbacPermission, hasRbacScope } from './rbac-policy';
+import { isSuperadminActor, isAuditorActor, isReadOnlyActor, getUserRbacPolicies, hasRbacPermission, hasRbacScope, resolveDivisionScopeAuthority } from './rbac-policy';
 import { parseLoanDateTimestamp } from '../shared/loan-datetime';
 
 /**
@@ -71,29 +71,7 @@ function hasRoomPermission(actor: ServerUser, permissionKey: string, legacyRole?
  * (deny-by-default; pemanggil tetap memeriksa permission operasi & rule legacy).
  */
 export function getDynamicAssetWriteAuthority(user: ServerUser): { all: boolean; divisions: Set<string>; excludedDivisions: Set<string> } {
-  const result = { all: false, divisions: new Set<string>(), excludedDivisions: new Set<string>() };
-  const policies = getUserRbacPolicies(String(user.id));
-  for (const policy of policies) {
-    if (policy.isSuperadmin) {
-      result.all = true;
-      result.divisions.clear();
-      return result;
-    }
-    for (const scope of policy.scopes) {
-      if (scope.module != null && scope.module !== '*' && scope.module !== 'assets') continue;
-      if (scope.type === 'all') result.all = true;
-      else if (scope.type === 'division') {
-        const value = scope.value == null ? '' : String(scope.value).trim().toUpperCase();
-        if (value) result.divisions.add(value);
-      } else if (scope.type === 'division_except') {
-        // An exclusion scope means broad owner coverage with a deny-list.
-        result.all = true;
-        const value = scope.value == null ? '' : String(scope.value).trim().toUpperCase();
-        if (value) result.excludedDivisions.add(value);
-      }
-    }
-  }
-  return result;
+  return resolveDivisionScopeAuthority(getUserRbacPolicies(String(user.id)), 'assets');
 }
 
 /**
