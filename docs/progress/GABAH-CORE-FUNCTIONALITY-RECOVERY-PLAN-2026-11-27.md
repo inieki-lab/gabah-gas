@@ -329,3 +329,19 @@ Tidak boleh menyimpulkan role dari nama lokasi seperti RPC/SC atau PIBC. Lokasi 
 - Ditambahkan `docs/progress/GABAH-PER-USER-MENU-UAT-MATRIX-2026-11-28.md` sebagai expected baseline matrix 12 menu untuk Superadmin, IT, GA, Auditor, Karyawan, Humas, Sekdir, ME queue, serta aturan lokasi HO/PIBC/RPC/Pangsub/Kantor Perawatan.
 - Matrix membedakan role dari lokasi, permission dari scope data, dan menu global dari hak akses per-user. Dokumen juga berisi checklist browser UAT dan bukti yang harus dikumpulkan.
 - Matrix ini bukan bukti bahwa assignment setiap akun aktual sudah benar; snapshot database non-production dan browser UAT tetap diperlukan.
+
+## Audit lanjutan — multi-role owner scope union — 28 November 2026 malam
+
+- Pemeriksaan `server/rbac-policy.ts` menemukan `hasRbacScope()` meratakan seluruh `division_except` dari semua role pada satu akun. Ini salah untuk Dynamic RBAC multi-role: grant harus digabung sebagai OR per-role, sedangkan pengecualian hanya berlaku pada broad grant role yang sama.
+- Pemeriksaan lebih lanjut menemukan pola flatten yang sama di `assetVisibleUnderDynamicScopes()` dan `filterAssetsByDynamicScopes()`; selain itu `getDynamicAssetWriteAuthority()` menggabungkan deny-list lintas role.
+- PR #365 memperkenalkan satu resolver `resolveDivisionScopeAuthority()` yang dipakai oleh scope checks, asset read visibility, asset write authority, dan maintenance visibility turunan aset. Exclusion owner hanya berlaku bila semua role yang memberi broad grant mengecualikan owner itu; explicit division grant tetap override; module scope tetap terisolasi.
+- Regression test baru meliputi dua role dengan exclusion berbeda, single-role exclusion, explicit override, unrestricted role union, module isolation, global scope, dan division-only grant. Asset scope static assertions diperbarui untuk memastikan read/write memakai resolver bersama.
+- CI #4044 **SUCCESS 121/121** pada code head `6df13ff2aa3ae25e9cc169ac3ca3a45afa1c5b37`; CI #4045 **SUCCESS 121/121** pada integrated head `a03d6f5403dd123a50695f382b45058344baefc7`. Worklog-only commit terakhir `5f6c890e7b0e0a9c1d7d2e9d14f619962884738d` memicu CI #4046 yang sedang berjalan.
+- PR #365 tetap Draft dan belum merge. Browser UAT lintas role dan scope masih pending.
+- Ini menyelesaikan satu defect multi-role yang terkonfirmasi, bukan menutup audit seluruh akun. Berikutnya lanjut audit permission/menu matrix per user dan endpoint/submenu scope.
+
+### Catatan integrasi
+
+- PR #358 (persona own-loan return + Auditor + shared Dashboard/Sidebar capabilities), #361 (timeout module status), #362 (session invalidation after permission/scope change), #363 (ticket category filters by effective role), #364 (GA Software & SaaS default removal), #357 (menu permission dependencies), #353 (menu-to-view contract), dan #365 (multi-role scope union) seluruhnya masih Draft pada saat audit ini. Perbaikan yang belum merge belum masuk ke `main`.
+- PR #357 masih bertumpu pada PR #352; PR #352 bertumpu pada PR #345. PR #360 bertumpu pada PR #359. Pertahankan urutan dependency saat integrasi; jangan merge branch stack secara acak.
+- `docs/progress/GABAH-PER-USER-MENU-UAT-MATRIX-2026-11-28.md` adalah expected test oracle, bukan bukti assignment aktual. Akun aktual dan browser UAT tetap belum diverifikasi.
