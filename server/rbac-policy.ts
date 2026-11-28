@@ -223,6 +223,58 @@ export function getUserRbacPolicies(userId: string): UserRbacPolicy[] {
   }));
 }
 
+export interface DivisionScopeAuthority {
+  all: boolean;
+  divisions: Set<string>;
+  excludedDivisions: Set<string>;
+}
+
+/**
+ * Resolve owner-domain grants as a UNION of independently assigned roles.
+ * A role's division_except entries form that role's deny-list; exclusions
+ * from one role must never cancel a grant supplied by another role.
+ */
+export function resolveDivisionScopeAuthority(
+  policies: readonly UserRbacPolicy[],
+  module?: string | null,
+): DivisionScopeAuthority {
+  const divisions = new Set<string>();
+  const broadExclusionSets: Set<string>[] = [];
+  const moduleMatches = (scope: RbacScope) =>
+    scope.module == null || scope.module === '*' || (module != null && scope.module === module);
+
+  for (const policy of policies) {
+    const relevant = policy.scopes.filter(moduleMatches);
+    for (const scope of relevant) {
+      if (scope.type === 'division' && scope.value != null) {
+        divisions.add(String(scope.value).trim().toUpperCase());
+      }
+    }
+
+    const broadScopes = relevant.filter(scope => scope.type === 'all' || scope.type === 'division_except');
+    if (broadScopes.length > 0) {
+      broadExclusionSets.push(new Set(
+        relevant
+          .filter(scope => scope.type === 'division_except' && scope.value != null)
+          .map(scope => String(scope.value).trim().toUpperCase()),
+      ));
+    }
+  }
+
+  // Union of broad grants excludes only owner domains excluded by EVERY
+  // broad-granting role. An unrestricted role therefore clears the deny-list.
+  const excludedDivisions = broadExclusionSets.length > 0
+    ? new Set([...broadExclusionSets[0]].filter(owner =>
+        broadExclusionSets.every(exclusions => exclusions.has(owner)),
+      ))
+    : new Set<string>();
+
+  // Explicit owner grants always override a broad exclusion for that owner.
+  for (const owner of divisions) excludedDivisions.delete(owner);
+
+  return { all: broadExclusionSets.length > 0, divisions, excludedDivisions };
+}
+
 export function hasRbacScope(
   userId: string,
   type: RbacScope['type'],
@@ -236,16 +288,13 @@ export function hasRbacScope(
   const moduleMatches = (scope: RbacScope) =>
     scope.module == null || scope.module === '*' || (module != null && scope.module === module);
 
-  // Owner-domain scopes support broad grants with explicit exclusions:
-  // "all except IT" must not be mistaken for unrestricted "all".
+  // Evaluate division scopes as an OR-union across assigned roles. Each
+  // role's exclusions apply only to that role's broad grant.
   if (type === 'division') {
     const owner = value == null ? '' : String(value).trim().toUpperCase();
-    const relevant = policies.flatMap(policy => policy.scopes.filter(moduleMatches));
-    if (relevant.some(scope => scope.type === 'division' && String(scope.value || '').trim().toUpperCase() === owner)) return true;
-    const excluded = relevant.some(scope => scope.type === 'division_except' && String(scope.value || '').trim().toUpperCase() === owner);
-    if (excluded) return false;
-    return relevant.some(scope => scope.type === 'all'
-      || (scope.type === 'division_except' && String(scope.value || '').trim().toUpperCase() !== owner));
+    const authority = resolveDivisionScopeAuthority(policies, module);
+    return authority.divisions.has(owner)
+      || (authority.all && !authority.excludedDivisions.has(owner));
   }
 
   for (const policy of policies) {
