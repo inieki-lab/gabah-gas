@@ -23,7 +23,8 @@ The same aggregation defect existed in the asset write-authority helper.
 - A broad owner is excluded only when every role providing a broad grant excludes that owner.
 - Explicit `division:OWNER` grants override exclusions.
 - Preserve module-specific scope matching; a Contracts scope cannot leak into Assets.
-- Reuse the same resolver in `server/services.ts` for asset write authority.
+- Reuse the same resolver in `server/services.ts` for asset write authority and read visibility (`assetVisibleUnderDynamicScopes`, asset collection filtering, and maintenance visibility derived from assets).
+- Remove the old flattened-exclusion check from asset read paths; `own`, `unit`, and `location` remain independently unioned, but cannot override an owner exclusion unless there is a separate explicit owner grant.
 - Added behavioral regression cases in `scripts/rbac-multi-role-scope-verify.ts`.
 - Registered `test:rbac-multi-role-scope` in package scripts and CI.
 
@@ -39,7 +40,9 @@ The same aggregation defect existed in the asset write-authority helper.
 
 - Static source review: completed.
 - Regression coverage added for different-role exclusions, single-role exclusion, explicit override, unrestricted + restricted role union, module isolation, global module scope, and division-only scope.
-- GitHub Actions: pending for this branch.
+- Updated asset-scope static contract checks to require the shared resolver on read and write paths.
+- CI run #4041 exposed an outdated static assertion that expected the old flattened implementation; the assertion was updated to the new shared-resolver contract. That run predates the read-side patch.
+- GitHub Actions #4044 (run ID `46165858662`) is running on latest code/worklog head `6df13ff2aa3ae25e9cc169ac3ca3a45afa1c5b37`; 53/120 steps completed at last check, with PostgreSQL integration in progress.
 - Local TypeScript/tests and browser UAT: not run in this session.
 - No database migration, role assignment, user record, asset, or production data changed.
 
