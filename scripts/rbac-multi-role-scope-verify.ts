@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { resolveDivisionScopeAuthority, type UserRbacPolicy } from '../server/rbac-policy';
 
 const policy = (roleKey: string, scopes: UserRbacPolicy['scopes']): UserRbacPolicy => ({
@@ -58,5 +59,14 @@ const divisionOnly = resolveDivisionScopeAuthority([
 ], 'assets');
 assert.equal(divisionOnly.all, false);
 assert.deepEqual([...divisionOnly.divisions], ['GA']);
+
+const policySource = fs.readFileSync('server/rbac-policy.ts', 'utf8');
+const servicesSource = fs.readFileSync('server/services.ts', 'utf8');
+assert.match(policySource, /if \(type === 'division'\)[\s\S]*resolveDivisionScopeAuthority\(policies, module\)/,
+  'hasRbacScope must use the shared per-role union resolver');
+assert.match(servicesSource, /export function assetVisibleUnderDynamicScopes[\s\S]*resolveDivisionScopeAuthority\(policies, 'assets'\)/,
+  'asset read visibility must use the same per-role owner-scope union');
+assert.match(servicesSource, /export function getDynamicAssetWriteAuthority[\s\S]*resolveDivisionScopeAuthority\(getUserRbacPolicies\(String\(user\.id\)\), 'assets'\)/,
+  'asset write authority must use the same per-role owner-scope union');
 
 console.log('Multi-role owner-scope union: PASS');
