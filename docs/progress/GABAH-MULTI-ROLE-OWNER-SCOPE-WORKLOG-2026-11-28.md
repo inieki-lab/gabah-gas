@@ -42,7 +42,8 @@ The same aggregation defect existed in the asset write-authority helper.
 - Regression coverage added for different-role exclusions, single-role exclusion, explicit override, unrestricted + restricted role union, module isolation, global module scope, and division-only scope.
 - Updated asset-scope static contract checks to require the shared resolver on read and write paths.
 - CI run #4041 exposed an outdated static assertion that expected the old flattened implementation; the assertion was updated to the new shared-resolver contract. That run predates the read-side patch.
-- GitHub Actions #4044 (run ID `46165858662`) is running on latest code/worklog head `6df13ff2aa3ae25e9cc169ac3ca3a45afa1c5b37`; 53/120 steps completed at last check, with PostgreSQL integration in progress.
+- CI #4044 (run ID `46165858662`) **SUCCESS 121/121** on code head `6df13ff2aa3ae25e9cc169ac3ca3a45afa1c5b37`.
+- CI #4045 (run ID `46166036054`) **SUCCESS 121/121** on latest PR head `a03d6f5403dd123a50695f382b45058344baefc7` including the worklog and read-side fix.
 - Local TypeScript/tests and browser UAT: not run in this session.
 - No database migration, role assignment, user record, asset, or production data changed.
 
