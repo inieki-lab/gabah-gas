@@ -42,3 +42,8 @@ The existing `contract-owner-filter-verify` still asserted the former full-maste
 ### Parent retirement regression updated for server-side owner filtering
 
 The SC/PIBC retirement regression now recognizes the stronger contract-owner implementation: inactive/legacy owner filtering is performed by `ContractDomainService.getCreateOptions()` and the scoped API, rather than being duplicated in the modal. The parent branch update is included in the next exact-head run. Commit: `d8f4f1b0` on parent PR #371.
+
+
+### Parent owner-retirement base reconciliation
+
+Parent PR #371 now reuses the already-existing migration 106 (which correctly updates `asset_categories` through `owner_division_id`) and removes the duplicate migration 051. The parent also updated T2B-1/T2B-2 fixtures to use active GA category `INV-P` instead of retired SC category `MSN`. Parent exact-head CI run #4174 is pending; the next child run will validate against that updated base.
