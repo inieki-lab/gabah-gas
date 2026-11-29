@@ -110,15 +110,19 @@ async function waitForServer(base, child, getLog) {
   throw new Error('GABAH test server did not become healthy: ' + getLog().slice(-2500));
 }
 async function stopServer(child) {
-  if (!child || child.exitCode !== null) return;
+  const hasExited = () => !child || child.exitCode !== null || child.signalCode !== null;
+  if (hasExited()) return;
   child.kill('SIGTERM');
   await Promise.race([
     new Promise(resolve => child.once('exit', resolve)),
     new Promise(resolve => setTimeout(resolve, 5000)),
   ]);
-  if (child.exitCode === null) {
+  if (!hasExited()) {
     child.kill('SIGKILL');
-    await new Promise(resolve => child.once('exit', resolve));
+    await Promise.race([
+      new Promise(resolve => child.once('exit', resolve)),
+      new Promise(resolve => setTimeout(resolve, 5000)),
+    ]);
   }
 }
 async function liveRequest(base, method, route, { token, body } = {}) {
