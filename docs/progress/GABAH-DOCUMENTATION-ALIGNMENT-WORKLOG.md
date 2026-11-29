@@ -314,3 +314,12 @@ The next AI must read `docs/GABAH-DOCUMENTATION-CONTROL.md`, this worklog, curre
 - Current exact-head passes: #368 123/123; #369 prior head 120/120; #370 120/120; #371 124/124; #372 125/125; #373 121/121; #374 121/121. The current documentation-tracker commit is pending its own exact-head CI.
 - No PR merged, no branch deleted, and no production database or employee assignment modified.
 - Browser UAT remains outstanding; production `user_sessions` inventory remains gated by a protected backup/restore rehearsal and owner approval.
+
+
+## Pass 20 — Reconcile latest owner-domain and contract-scope integration heads
+
+- PR #371 advanced to `213f106b`; exact-head CI #46325228148 passed 124/124, including the new PostgreSQL assertion that a legacy SC Karyawan at OFF-RPC still sees IT loan-pool asset `IT-HLT-2026-0002` after owner-domain retirement.
+- PR #372 advanced to `42f0665d`; exact-head CI #46325267305 passed 125/125 against the updated #371 base, including multi-scope contract options and the parent RPC visibility regression.
+- Refreshed the master completion tracker and branch cleanup register to the latest PR #371/#372 heads and CI evidence.
+- PR #369 prior head `449892c1` passed exact-head CI #46325141720 (120/120); this Pass 20 documentation refresh is a new commit and needs a fresh exact-head CI run.
+- No PR merged; no production database, employee assignment, or live session changed. Browser UAT and production backup/restore inventory remain outstanding.
