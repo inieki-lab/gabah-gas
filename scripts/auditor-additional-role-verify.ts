@@ -73,12 +73,24 @@ const customReadOnlyRole = {
   id: 'USR-CUSTOM-READONLY',
   role: 'Karyawan',
   role_keys: ['custom_facilities_operator'],
-  permission_keys: ['security.read_only', 'assets.update', 'loans.approve', 'tickets.update'],
+  permission_keys: ['security.read_only', 'assets.read', 'tickets.read', 'reports.export', 'tickets.queue.me', 'assets.update', 'loans.approve', 'tickets.update'],
 } as UserProfile;
 assert.equal(GabahService.isAuditor(customReadOnlyRole), false,
   'custom read-only roles must not be misidentified as the Auditor function');
 assert.equal(GabahService.isReadOnly(customReadOnlyRole), true,
   'security.read_only must apply to any custom Dynamic RBAC role');
+assert.equal(GabahService.hasEffectivePermission(customReadOnlyRole, 'assets.read'), true,
+  'read-only users must retain explicitly granted read permissions in the UI');
+assert.equal(GabahService.hasEffectivePermission(customReadOnlyRole, 'tickets.read'), true,
+  'read-only users must retain explicitly granted ticket read permissions in the UI');
+assert.equal(GabahService.hasEffectivePermission(customReadOnlyRole, 'reports.export'), true,
+  'read-only allowlist must retain the backend-supported reports.export capability');
+assert.equal(GabahService.hasEffectivePermission(customReadOnlyRole, 'tickets.queue.me'), true,
+  'read-only allowlist must retain the backend-supported ME queue capability');
+assert.equal(GabahService.hasEffectivePermission(customReadOnlyRole, 'assets.update'), false,
+  'read-only users must not receive write permission in the UI');
+assert.equal(GabahService.hasEffectivePermission(customReadOnlyRole, 'loans.approve'), false,
+  'read-only users must not receive approval permission in the UI');
 assert.equal(GabahService.canEditAsset(customReadOnlyRole, asset), false,
   'generic read-only policy must deny asset edits even when another role grants assets.update');
 assert.equal(GabahService.canApproveLoan(customReadOnlyRole), false,
