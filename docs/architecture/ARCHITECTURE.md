@@ -69,7 +69,7 @@ Sistem tidak lagi menggunakan arsitektur warisan (legacy) PHP/Laravel. Seluruh k
 |                       DATABASE LAYER (PostgreSQL 17 Alpine)                       |
 |                                                                                   |
 |   - divisions               - departments            - users                      |
-|   - user_sessions           - asset_categories       - assets                     |
+|   - user_sessions (legacy schema; unused at runtime)  - asset_categories - assets |
 |   - asset_assignments       - asset_movements        - asset_number_sequences     |
 |   - loans (PL/pgSQL Anti-Collision Trigger)          - tickets                    |
 |   - ticket_comments         - contracts              - notifications              |
