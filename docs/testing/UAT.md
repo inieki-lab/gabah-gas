@@ -253,6 +253,8 @@ Dijalankan fresh terhadap DB PostgreSQL test terisolasi (dibuat & di-drop otomat
 - `npx tsc --noEmit` — PASS (0 error).
 - `npm run build` (Vite + esbuild) — PASS.
 
+> **Catatan historis — bukan status UAT terkini:** Bagian 4.5–4.7 di bawah memuat hasil/temuan bertanggal 1 Oktober 2026 dan catatan lingkungan verifikasi saat itu. Klaim seed, jumlah akun/role login, hasil live test, dan keterbatasan Docker/provider di bagian ini tidak boleh dipakai sebagai bukti kondisi `main` saat ini. Untuk status sekarang gunakan matriks persona Dynamic RBAC di bagian 2 dan tabel release gate pada bagian 5; seluruh browser UAT yang berstatus `NOT RUN` tetap belum lulus.
+
 ### 4.5 Verifikasi Panel Administrasi (audit superadmin, 1 Oktober 2026)
 Audit seluruh 10 menu Administration Control Panel menghasilkan perbaikan berikut (commits `e2441eb`, `129a22b`, dan berikutnya), semua diverifikasi live:
 - **Fake-success dihapus**: Reset Sandi kini endpoint nyata `POST /api/users/:id/reset-password` (CSPRNG, hash PBKDF2, revokasi sesi CR-03, tampil sekali); Rekonsiliasi = audit integritas data nyata + ekspor anomali; Notification Center pakai state tersimpan tanpa tombol uji palsu.
