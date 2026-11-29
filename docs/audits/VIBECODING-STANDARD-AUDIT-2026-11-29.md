@@ -93,7 +93,7 @@ Ditemukan dua PR draft untuk masalah yang sama:
 Perbandingan GitHub terhadap `main` menunjukkan:
 - #368: **10 commit ahead, 0 behind**, status compare `ahead`; perubahan source berada pada 9 file yang sama dengan #367 dan memiliki statistik perubahan identik untuk file-file tersebut.
 - #367: **71 commit ahead, 1 behind**, status compare `diverged`; PR dinyatakan tidak mergeable. Selain 9 file implementasi yang sama, #367 membawa 8 perubahan dokumentasi/PRD/UAT dan worklog tambahan. Jadi #367 bukan jalur integrasi yang aman untuk digabungkan langsung.
-- #368 adalah basis implementasi yang lebih bersih karena dibuat langsung dari current `main`. Namun #368 masih draft; status checks/workflow run exact-head belum tersedia pada saat pemeriksaan dan browser UAT belum dilakukan.
+- #368 adalah basis implementasi yang lebih bersih karena dibuat langsung dari current `main`. #368 masih draft, tetapi exact-head CI kemudian selesai PASS pada run #46270453759 (122/122); browser UAT belum dilakukan.
 - Perubahan #368 mencakup timeout 12 detik untuk `GET /api/modules`, fail-closed/retry UI, invalidasi sesi pengguna yang terdampak perubahan permission/scope role, serta reset state klien pada HTTP 401.
 - Batasan penting yang sudah diakui worklog #368: revokasi sesi menggunakan registry sesi dan `authVersion` proses aplikasi saat ini; belum menjamin revokasi lintas replica. Deployment multi-replica memerlukan shared session/revocation store.
 
@@ -121,7 +121,7 @@ Setelah pemetaan awal, dokumen aktif berikut diselaraskan secara selektif berdas
 - `docs/architecture/DECISIONS.md`: ADR-006 dikoreksi agar tidak lagi menyebut Bearer-only atau tabel `user_sessions` sebagai kontrak aktif; ADR-007 membedakan reservasi sequence PostgreSQL dari standar nomor korporat yang masih menunggu persetujuan.
 - `docs/product/BUSINESS-RULES.md`: BR-06 menegaskan owner kontrak berasal dari master aktif; RPC/SC dan PIBC bukan owner baru, sedangkan histori lama dipertahankan.
 - `docs/testing/UAT.md` dan `docs/testing/MASTER-TEST-STRATEGY.md`: skenario kontrak, kategori tiket IT/GA/ME, assignment Superadmin, dan generic read-only direkonsiliasi; UAT browser tetap NOT RUN.
-- `docs/IMPLEMENTATION-TRUTH-REGISTER.md`: baseline main dan CI 120/120 dicatat; pekerjaan PR #368 tetap dipisahkan dari main karena belum merged.
+- `docs/IMPLEMENTATION-TRUTH-REGISTER.md`: baseline main dan CI 120/120 dicatat; pekerjaan PR #368 tetap dipisahkan dari main karena belum merged, dengan exact-head CI #46270453759 PASS 122/122 dan browser UAT pending.
 - `docs/progress/GABAH-DOCUMENTATION-ALIGNMENT-WORKLOG.md`: Pass 13 mencatat keputusan integrasi dan file yang diselaraskan.
 
 Perubahan di atas adalah dokumentasi-only. Pemeriksaan seluruh link Markdown, audit endpoint menyeluruh, dan browser UAT masih belum selesai.
