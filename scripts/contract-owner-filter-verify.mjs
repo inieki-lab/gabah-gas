@@ -50,16 +50,20 @@ const checks = [
   ],
   [
     'Contract creation owner choices are loaded from the configurable master, not a hard-coded role/division list',
-    createModal.includes('gabahApi.getDivisions()')
+    createModal.includes('gabahApi.getContractCreateOptions()')
       && createModal.includes('ownerDomains.map')
+      && !createModal.includes('gabahApi.getDivisions()')
       && !createModal.includes('OWNER_DIVISION_OPTIONS')
       && !createModal.includes("['GA', 'IT', 'SC', 'PIBC', 'Sekretariat Direksi', 'Humas', 'Komersial', 'Keuangan', 'SDM']"),
   ],
   [
     'Contract creation filters location-only legacy codes and fails closed without an active owner',
-    createModal.includes("new Set(['SC', 'SUPPLY CHAIN', 'PIBC', 'RPC'])")
+    createModal.includes("row.code !== 'SC' && row.code !== 'PIBC'")
       && createModal.includes('ownerDomains.some(option => option.code === ownerDivision)')
-      && createModal.includes('lokasi, bukan owner kontrak otomatis'),
+      && createModal.includes('options.length === 0')
+      && createModal.includes('lokasi, bukan owner kontrak otomatis')
+      && contractsService.includes("code === 'SC' || code === 'PIBC'")
+      && contractsService.includes("hasRbacScope(String(actor.id), 'division', code, 'contracts')"),
   ],
   [
     'Creating a linked helpdesk ticket is gated by tickets.create, not contract renewal decision',
