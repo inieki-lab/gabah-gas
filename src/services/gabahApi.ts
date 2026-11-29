@@ -312,6 +312,10 @@ class GabahApiClient {
     return this.request<any[]>('/api/master/divisions');
   }
 
+  async getContractCreateOptions(): Promise<{ owner_domains: Array<{ code: string; name: string }> }> {
+    return this.request<{ owner_domains: Array<{ code: string; name: string }> }>('/api/contracts/create-options');
+  }
+
   async createDivision(payload: { code: string; name: string; leader?: string; depts?: string[] }): Promise<any> {
     return this.request<any>('/api/master/divisions', {
       method: 'POST',
