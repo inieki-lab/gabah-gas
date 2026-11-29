@@ -111,6 +111,20 @@ Perbandingan GitHub terhadap `main` menunjukkan:
 | P2 | Lengkapi UAT per persona dan lokasi | Bukti browser aktual untuk Superadmin, IT, GA, Auditor, Karyawan, role kustom, dan konteks lokasi yang relevan |
 | P2 | Security/deployment/backup gates | Hasil uji yang dapat direproduksi, bukan hanya checklist atau source inspection |
 
+## 6. Rekonsiliasi lanjutan yang sudah diterapkan pada branch audit
+
+Setelah pemetaan awal, dokumen aktif berikut diselaraskan secara selektif berdasarkan source dan bukti main yang tersedia:
+
+- `PRD.md`: akses Administration Control Panel mengikuti assignment Superadmin efektif, bukan label profil utama semata.
+- `docs/architecture/RBAC.md`: marker `security.read_only` berlaku sebagai kebijakan read-only generik; identitas Auditor/global-observer tetap terpisah; status baseline diperbarui ke 29 November.
+- `docs/architecture/DECISIONS.md`: ADR-006 dikoreksi agar tidak lagi menyebut Bearer-only atau tabel `user_sessions` sebagai kontrak aktif; ADR-007 membedakan reservasi sequence PostgreSQL dari standar nomor korporat yang masih menunggu persetujuan.
+- `docs/product/BUSINESS-RULES.md`: BR-06 menegaskan owner kontrak berasal dari master aktif; RPC/SC dan PIBC bukan owner baru, sedangkan histori lama dipertahankan.
+- `docs/testing/UAT.md`: skenario kontrak, kategori tiket IT/GA/ME, assignment Superadmin, dan generic read-only direkonsiliasi; UAT browser tetap NOT RUN.
+- `docs/IMPLEMENTATION-TRUTH-REGISTER.md`: baseline main dan CI 120/120 dicatat; pekerjaan PR #368 tetap dipisahkan dari main karena belum merged.
+- `docs/progress/GABAH-DOCUMENTATION-ALIGNMENT-WORKLOG.md`: Pass 13 mencatat keputusan integrasi dan file yang diselaraskan.
+
+Perubahan di atas adalah dokumentasi-only. Pemeriksaan seluruh link Markdown, audit endpoint menyeluruh, dan browser UAT masih belum selesai.
+
 ## 6. Batas audit ini
 
 Audit ini memverifikasi tree repository, keberadaan 47 Markdown, dokumen governance/arsitektur/RBAC/PRD/testing utama, konfigurasi package/CI, serta metadata PR terbuka pada base commit yang disebutkan.
