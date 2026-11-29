@@ -849,11 +849,11 @@ async function main() {
 
     const legacyContractCreateSc = await req(base, 'POST', '/api/contracts', {
       token: adminToken,
-      body: { title: 'CI reject new SC owner contract', vendor_name: 'CI test vendor', owner_division: 'SC', pic_user_id: String(itMe.json?.data?.id || ''), start_date: isoInDays(0), end_date: isoInDays(7) },
+      body: { title: 'CI reject new SC owner contract', contract_type: 'Supplier', vendor_name: 'CI test vendor', owner_division: 'SC', pic_user_id: String(itMe.json?.data?.id || ''), start_date: isoInDays(0), end_date: isoInDays(7) },
     });
     const legacyContractCreatePibc = await req(base, 'POST', '/api/contracts', {
       token: adminToken,
-      body: { title: 'CI reject new PIBC owner contract', vendor_name: 'CI test vendor', owner_division: 'PIBC', pic_user_id: String(itMe.json?.data?.id || ''), start_date: isoInDays(0), end_date: isoInDays(7) },
+      body: { title: 'CI reject new PIBC owner contract', contract_type: 'Supplier', vendor_name: 'CI test vendor', owner_division: 'PIBC', pic_user_id: String(itMe.json?.data?.id || ''), start_date: isoInDays(0), end_date: isoInDays(7) },
     });
     record('Direct contract API rejects SC/PIBC as new owners while historical contracts remain readable',
       '409 + 409',
