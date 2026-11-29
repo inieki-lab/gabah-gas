@@ -2514,6 +2514,9 @@ async function startServer() {
       if (!/^[A-Z0-9_-]{2,20}$/.test(normCode)) {
         return res.status(400).json({ success: false, message: 'Kode owner harus 2–20 karakter dan hanya boleh berisi huruf, angka, tanda hubung, atau garis bawah.' });
       }
+      if (normCode === 'SC' || normCode === 'PIBC') {
+        return res.status(409).json({ success: false, message: 'SC/RPC dan PIBC adalah kode lokasi, bukan divisi/owner baru.' });
+      }
       if (!db.divisions) db.divisions = [];
       if (db.divisions.some(d => d.code.toUpperCase() === normCode)) {
         return res.status(400).json({ success: false, message: `Divisi dengan kode "${normCode}" sudah ada.` });
@@ -2567,6 +2570,9 @@ async function startServer() {
         return res.status(403).json({ success: false, message: 'Akses ditolak: Hanya Super Admin yang berwenang menghapus divisi.' });
       }
       const code = req.params.code.trim().toUpperCase();
+      if (code === 'SC' || code === 'PIBC') {
+        return res.status(409).json({ success: false, message: 'Kode lokasi legacy SC/PIBC dipertahankan untuk histori dan tidak dapat dihapus.' });
+      }
       const assetsCount = db.assets.filter(a => String(a.owner_division || '').toUpperCase() === code).length;
       const categoriesCount = (db.categories || []).filter(c => String(c.owner_division || '').toUpperCase() === code).length;
       const usersCount = db.users.filter(u => String(u.division || '').toUpperCase() === code).length;
