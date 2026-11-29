@@ -65,40 +65,44 @@ export const CreateContractModal: React.FC<CreateContractModalProps> = ({ isOpen
   useEffect(() => {
     if (!isOpen) return;
     let active = true;
-    setOwnerDomainsLoading(true);
     setOwnerDomainsError('');
-    gabahApi.getDivisions()
-      .then(rows => {
+    if (!canCreateContract) {
+      setOwnerDomains([]);
+      setOwnerDivision('');
+      setOwnerDomainsLoading(false);
+      setOwnerDomainsError('Akun ini tidak memiliki permission contracts.create.');
+      return () => { active = false; };
+    }
+    setOwnerDomainsLoading(true);
+    gabahApi.getContractCreateOptions()
+      .then(result => {
         if (!active) return;
-        const locationOnlyLegacyCodes = new Set(['SC', 'SUPPLY CHAIN', 'PIBC', 'RPC']);
-        const options = (Array.isArray(rows) ? rows : [])
-          .filter((row: any) => row && row.is_active !== false)
+        const options = (Array.isArray(result?.owner_domains) ? result.owner_domains : [])
           .map((row: any) => ({
             code: String(row.code || '').trim().toUpperCase(),
             name: String(row.name || row.code || '').trim(),
           }))
-          .filter((row: { code: string; name: string }) => row.code && !locationOnlyLegacyCodes.has(row.code))
+          .filter((row: { code: string; name: string }) => row.code && row.code !== 'SC' && row.code !== 'PIBC')
           .sort((left: { code: string; name: string }, right: { code: string; name: string }) => left.name.localeCompare(right.name));
         setOwnerDomains(options);
         const currentOwner = ownDivision.trim().toUpperCase();
-        const selectedOwner = isAdmin
-          ? (options.some(option => option.code === currentOwner) ? currentOwner : options[0]?.code || '')
-          : (options.some(option => option.code === currentOwner) ? currentOwner : '');
+        const selectedOwner = options.some(option => option.code === currentOwner)
+          ? currentOwner
+          : options.length === 1 ? options[0].code : '';
         setOwnerDivision(selectedOwner);
-        if (options.length === 0) setOwnerDomainsError('Belum ada owner domain aktif. Hubungi Superadmin untuk mengelola master owner.');
-        else if (!isAdmin && !selectedOwner) setOwnerDomainsError('Akun Anda belum memiliki owner domain aktif. Hubungi Superadmin; lokasi kantor tidak otomatis menjadi owner kontrak.');
+        if (options.length === 0) setOwnerDomainsError('Tidak ada owner domain yang sesuai dengan permission dan scope kontrak akun ini.');
       })
-      .catch(() => {
+      .catch(error => {
         if (!active) return;
         setOwnerDomains([]);
         setOwnerDivision('');
-        setOwnerDomainsError('Gagal memuat master owner domain. Coba tutup dan buka kembali form kontrak.');
+        setOwnerDomainsError(error instanceof Error ? error.message : 'Gagal memuat owner domain sesuai scope kontrak.');
       })
       .finally(() => {
         if (active) setOwnerDomainsLoading(false);
       });
     return () => { active = false; };
-  }, [isOpen, isAdmin, ownDivision]);
+  }, [isOpen, canCreateContract, ownDivision]);
 
   if (!isOpen) return null;
 
@@ -202,7 +206,7 @@ export const CreateContractModal: React.FC<CreateContractModalProps> = ({ isOpen
             <div className="space-y-1">
               <label className="font-bold text-slate-700">Owner Domain Kontrak *</label>
               <select value={ownerDivision} onChange={e => setOwnerDivision(e.target.value)}
-                disabled={!isAdmin || ownerDomainsLoading || ownerDomains.length === 0}
+                disabled={ownerDomainsLoading || ownerDomains.length <= 1}
                 className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-emerald-500 disabled:bg-slate-100">
                 <option value="">{ownerDomainsLoading ? 'Memuat owner domain...' : 'Pilih owner domain aktif'}</option>
                 {ownerDomains.map(option => (
@@ -213,7 +217,7 @@ export const CreateContractModal: React.FC<CreateContractModalProps> = ({ isOpen
               </select>
               {ownerDomainsError && <p className="text-xs text-amber-700 mt-1">{ownerDomainsError}</p>}
               <p className="text-[11px] text-slate-500 mt-1">Pilihan berasal dari master owner aktif. RPC/PIBC adalah lokasi, bukan owner kontrak otomatis.</p>
-              {!isAdmin && <p className="text-[10px] text-slate-400">Non-admin hanya dapat mendaftarkan kontrak untuk divisinya sendiri.</p>}
+              <p className="text-[10px] text-slate-400">Daftar pilihan dibatasi oleh permission dan scope owner efektif akun ini.</p>
             </div>
             <div className="space-y-1">
               <label className="font-bold text-slate-700">PIC Kontrak *</label>

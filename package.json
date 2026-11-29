@@ -114,7 +114,8 @@
     "test:admin-empty-user-sync": "node scripts/admin-empty-user-sync-verify.mjs",
     "test:admin-new-user-division-default": "node scripts/admin-new-user-division-default-verify.mjs",
     "test:admin-empty-category-sync": "node scripts/admin-empty-category-sync-verify.mjs",
-    "test:retire-legacy-owner-domains": "node scripts/retire-legacy-owner-domains-verify.mjs"
+    "test:retire-legacy-owner-domains": "node scripts/retire-legacy-owner-domains-verify.mjs",
+    "test:contract-owner-scope-options": "node scripts/contract-owner-scope-options-verify.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

@@ -4695,6 +4695,17 @@ async function startServer() {
   // ==========================================
   // CONTRACT MANAGEMENT API (separate domain — NOT helpdesk)
   // ==========================================
+  app.get('/api/contracts/create-options', (req, res) => {
+    if (!requireRbacPermission(req, res, 'contracts.create')) return;
+    try {
+      const actor = getActor(req);
+      res.json({ success: true, data: ContractDomainService.getCreateOptions(actor) });
+    } catch (err: any) {
+      res.status(typeof err?.statusCode === 'number' ? err.statusCode : 403)
+        .json({ success: false, message: err.message });
+    }
+  });
+
   app.get('/api/contracts', (req, res) => {
     try {
       

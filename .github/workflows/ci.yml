@@ -223,6 +223,9 @@ jobs:
       - name: Retire SC/PIBC legacy owner domains without rewriting history
         run: npm run test:retire-legacy-owner-domains
 
+      - name: Contract create options follow effective owner scopes
+        run: npm run test:contract-owner-scope-options
+
       - name: User bulk-import primary-role regression
         run: npm run test:bulk-import
 

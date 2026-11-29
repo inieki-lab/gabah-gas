@@ -162,6 +162,27 @@ function recordContractAudit(action: string, details: string, actor: ServerUser,
 export const ContractDomainService = {
   DEFAULT_REMINDER_CONFIG,
 
+  getCreateOptions(actor: ServerUser): { owner_domains: Array<{ code: string; name: string }> } {
+    if (!canCreateContract(actor)) {
+      throw Object.assign(new Error('Akses ditolak: permission contracts.create tidak diberikan.'), { statusCode: 403 });
+    }
+    const ownerDomains = (db.divisions || [])
+      .filter(division => {
+        const code = String(division?.code || '').trim().toUpperCase();
+        if (!code || division.is_active === false || code === 'SC' || code === 'PIBC') return false;
+        if (isSuperadminActor(actor)) return true;
+        return isPostgresPersistenceActive()
+          ? hasRbacScope(String(actor.id), 'division', code, 'contracts')
+          : hasLegacyContractDivisionScope(actor, code);
+      })
+      .map(division => ({
+        code: String(division.code || '').trim().toUpperCase(),
+        name: String(division.name || division.code || '').trim(),
+      }))
+      .sort((left, right) => left.name.localeCompare(right.name));
+    return { owner_domains: ownerDomains };
+  },
+
   listContracts(user: ServerUser): ServerContract[] {
     return db.contracts.filter(c => canSeeContract(user, c));
   },

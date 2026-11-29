@@ -867,6 +867,87 @@ async function main() {
 
     if (!adminToken.cookie) throw new Error('cannot continue without admin cookie session');
 
+    // Contract owner choices must come from the actor's effective contracts scopes,
+    // not from currentUser.division or the full organization master.
+    const adminContractOptions = await req(base, 'GET', '/api/contracts/create-options', { token: adminToken });
+    const adminContractOwnerCodes = (adminContractOptions.json?.data?.owner_domains || [])
+      .map(owner => String(owner.code || '').toUpperCase()).sort();
+    record('Superadmin contract-create options include all active owner domains and exclude locations',
+      'active IT/GA/Audit/Umum; no SC/PIBC',
+      adminContractOwnerCodes.join(','),
+      adminContractOptions.status === 200
+        && ['IT', 'GA', 'AUDIT', 'UMUM'].every(code => adminContractOwnerCodes.includes(code))
+        && !adminContractOwnerCodes.some(code => ['SC', 'PIBC'].includes(code)));
+
+    const karyawanOptionsBeforeGrant = await req(base, 'GET', '/api/contracts/create-options', { token: karyawanToken });
+    record('Karyawan without contracts.create cannot load contract owner choices', '403',
+      'HTTP ' + karyawanOptionsBeforeGrant.status, karyawanOptionsBeforeGrant.status === 403);
+
+    let multiScopeRoleId = null;
+    let originalKaryawanRoleIds = [];
+    let multiScopeAssigned = false;
+    try {
+      const assignmentSnapshot = await req(base, 'GET', '/api/admin/rbac/user-assignments', { token: adminToken });
+      const karyawanAssignment = (assignmentSnapshot.json?.data || []).find(item =>
+        String(item.user_id) === String(karyawanMe.json?.data?.id || ''));
+      if (!karyawanAssignment) throw new Error('Karyawan role assignment snapshot not found');
+      originalKaryawanRoleIds = (karyawanAssignment.role_ids || []).map(Number);
+      const roleCreated = await req(base, 'POST', '/api/admin/rbac/roles', {
+        token: adminToken,
+        body: {
+          name: 'CI Contract Multi Scope',
+          role_key: 'ci_contract_multi_scope',
+          description: 'Integration fixture for contract owner choices across multiple effective scopes',
+          permission_keys: ['contracts.create'],
+        },
+      });
+      multiScopeRoleId = Number(roleCreated.json?.data?.id || 0) || null;
+      if (roleCreated.status !== 201 || !multiScopeRoleId) throw new Error('Multi-scope contract role creation failed: ' + roleCreated.status);
+      const scopesSet = await req(base, 'PUT', `/api/admin/rbac/roles/${multiScopeRoleId}/scopes`, {
+        token: adminToken,
+        body: { scopes: [
+          { module: 'contracts', type: 'division', value: 'IT' },
+          { module: 'contracts', type: 'division', value: 'GA' },
+        ] },
+      });
+      if (scopesSet.status !== 200) throw new Error('Multi-scope contract scope setup failed: ' + scopesSet.status);
+      const assignmentSet = await req(base, 'PUT', `/api/admin/rbac/users/${karyawanMe.json.data.id}/roles`, {
+        token: adminToken,
+        body: { role_ids: [...new Set([...originalKaryawanRoleIds, multiScopeRoleId])] },
+      });
+      if (assignmentSet.status !== 200) throw new Error('Multi-scope contract role assignment failed: ' + assignmentSet.status);
+      multiScopeAssigned = true;
+      karyawanToken = { cookie: '' };
+      const relogin = await req(base, 'POST', '/api/auth/login', {
+        body: { email: KARYAWAN_EMAIL, password: USER_PASS }, token: karyawanToken,
+      });
+      if (relogin.status !== 200) throw new Error('Karyawan re-login after multi-scope assignment failed: ' + relogin.status);
+      const multiScopeOptions = await req(base, 'GET', '/api/contracts/create-options', { token: karyawanToken });
+      const multiScopeCodes = (multiScopeOptions.json?.data?.owner_domains || [])
+        .map(owner => String(owner.code || '').toUpperCase()).sort();
+      record('Contract owner options union all explicitly assigned division scopes',
+        'GA,IT only',
+        'HTTP ' + multiScopeOptions.status + '; owners=' + multiScopeCodes.join(','),
+        multiScopeOptions.status === 200 && multiScopeCodes.join(',') === 'GA,IT');
+    } catch (error) {
+      record('Contract owner options support multiple effective owner scopes',
+        'Karyawan receives GA and IT only from explicit contracts scopes',
+        'error: ' + error.message, false);
+    } finally {
+      if (multiScopeRoleId) {
+        if (multiScopeAssigned) {
+          await req(base, 'PUT', `/api/admin/rbac/users/${karyawanMe.json.data.id}/roles`, {
+            token: adminToken, body: { role_ids: originalKaryawanRoleIds },
+          }).catch(() => {});
+        }
+        await req(base, 'DELETE', `/api/admin/rbac/roles/${multiScopeRoleId}`, { token: adminToken }).catch(() => {});
+        karyawanToken = { cookie: '' };
+        await req(base, 'POST', '/api/auth/login', {
+          body: { email: KARYAWAN_EMAIL, password: USER_PASS }, token: karyawanToken,
+        }).catch(() => {});
+      }
+    }
+
     const legacyContractCreateSc = await req(base, 'POST', '/api/contracts', {
       token: adminToken,
       body: { title: 'CI reject new SC owner contract', contract_type: 'Supplier', vendor_name: 'CI test vendor', owner_division: 'SC', pic_user_id: String(itMe.json?.data?.id || ''), start_date: isoInDays(0), end_date: isoInDays(7) },
