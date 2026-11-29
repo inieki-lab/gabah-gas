@@ -60,7 +60,7 @@ class GabahApiClient {
       ...(options.headers as any),
     };
     const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 15_000);
+    const timeoutId = setTimeout(() => controller.abort(), 15_000);
 
     try {
       const res = await fetch(endpoint, {
@@ -94,7 +94,7 @@ class GabahApiClient {
       }
       throw error;
     } finally {
-      window.clearTimeout(timeoutId);
+      clearTimeout(timeoutId);
     }
   }
 
