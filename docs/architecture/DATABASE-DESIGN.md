@@ -58,7 +58,9 @@ Menyimpan identitas pegawai, peran RBAC, kredensial hash, dan divisi.
 ### 2.4 Tabel `user_sessions` (Legacy schema; tidak dipakai runtime saat ini)
 Migration `002_gabah_auth_hardening.sql` pernah membuat tabel `user_sessions` untuk penyimpanan sesi persisten. **Runtime saat ini tidak membaca atau menulis tabel tersebut.** Registry sesi aktif berada di memori proses (`db.sessions`); sesi tidak ditulis ke PostgreSQL, JSON snapshot, maupun blob `gabah_state`. Restart aplikasi mengharuskan pengguna login kembali. Browser menggunakan cookie `gabah_session` HttpOnly; server juga menerima Bearer token untuk klien API.
 - Struktur kolom historis tabel tetap tercantum pada migration 002; jangan menganggap tabel ini sebagai sumber sesi aktif.
-- Baris legacy yang mungkin masih tertinggal pada database existing belum dinyatakan telah dibersihkan. Inventarisasi/pembersihan harus dilakukan melalui backup dan pemeriksaan terkontrol; jangan menghidupkan kembali token lama.
+- Baris legacy yang mungkin masih tertinggal pada database existing belum dinyatakan telah dibersihkan. Gunakan runbook [LEGACY-USER-SESSIONS-RETIREMENT](../runbooks/LEGACY-USER-SESSIONS-RETIREMENT.md) dan perintah read-only `GABAH_INVENTORY_DATABASE_URL=... npm run inventory:legacy-user-sessions` hanya pada database rehearsal hasil restore; output agregat tidak mencakup token, user ID, IP, atau user-agent.
+- CI memverifikasi runtime tidak membaca/menulis tabel ini dan login baru tidak menambahkan row pada database fresh. Ini bukan bukti bahwa database produksi tidak memiliki row legacy.
+- Jangan menghapus, mengosongkan, atau menjatuhkan tabel sebelum backup/restore rehearsal, review jalur rollback, dan persetujuan eksplisit owner.
 - Indeks historis: `idx_user_sessions_token`, `idx_user_sessions_user_id`, `idx_user_sessions_expires_at` (jika masih ada pada database existing).
 
 ### 2.5 Tabel `asset_categories` (Kategori Aset & Taksonomi PSAK 16)
