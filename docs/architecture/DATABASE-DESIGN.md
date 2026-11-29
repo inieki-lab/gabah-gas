@@ -5,7 +5,7 @@
 **Database Engine:** PostgreSQL 17  
 **Driver:** `pg` (Node-Postgres)  
 **Status:** Spesifikasi skema baseline; kecocokan wajib diverifikasi terhadap seluruh migration SQL dan database integration test pada commit yang disebutkan.  
-**Terakhir Ditinjau:** 23 November 2026 (migration inventory tersedia; actual schema comparison masih terbuka)  
+**Terakhir Ditinjau:** 29 November 2026 (current migration filename inventory refreshed; full schema and upgrade-path comparison remains open)  
 
 ---
 
@@ -15,7 +15,7 @@
 
 Sistem GABAH menggunakan basis data relasional **PostgreSQL 17** sebagai lapisan penyimpanan otoritatif dengan skema ternormalisasi. Seluruh skema DDL didefinisikan dalam file migrasi SQL pada direktori `server/migrations/` dan dieksekusi secara otomatis saat server booting.
 
-Sistem juga mengimplementasikan mekanisme **Dual-Persistence Bridge** (`server/persistence.ts`), di mana snapshot keadaan sistem disinkronkan ke file `server/data/gabah_state.json` sebagai fallback lokal jika koneksi database host mengalami gangguan atau saat cold-boot.
+PostgreSQL adalah penyimpanan otoritatif ketika berhasil diinisialisasi. Setelah PostgreSQL pernah aktif, kegagalan pool atau write dilatch sebagai gangguan dan mutasi ditolak (HTTP 503); sistem **tidak** beralih diam-diam ke file-store. File-store hanya diizinkan sebagai mode standalone/development ketika PostgreSQL tidak dikonfigurasi atau fallback development saat PostgreSQL gagal pada startup. Snapshot `server/data/gabah_state.json` dan blob `gabah_state` adalah recovery copy yang diterbitkan setelah commit PostgreSQL, bukan pengganti database otoritatif. Production menolak fallback file-store dan gagal saat PostgreSQL tidak tersedia. Source: `server/persistence.ts`.
 
 ---
 
@@ -211,7 +211,7 @@ Mencatat permohonan bantuan teknis dan pemenuhan SLA layanan.
 - `notes` (TEXT), metadata created/updated
 - Tabel pendukung: `contract_documents` (append-only, kind: original/amendment/renewal/supporting), `contract_milestones` (payment/service_maintenance/evaluation/other), `contract_notification_logs` (contract_id, notification_type, channel in_app/email/telegram, recipient, scheduled_at, sent_at, status sent/failed/skipped, error_message, **attempts**, **last_attempt_at**)
 - **Indeks Penting**: `idx_contracts_expiry` ON contracts(end_date, status); `idx_tickets_contract` ON tickets(contract_id); **UNIQUE idempotensi** `uq_contract_notif_idempotency` ON contract_notification_logs (contract_id, notification_type, channel, recipient, (scheduled_at AT TIME ZONE 'UTC')::date) — menjamin satu pengiriman per (kontrak, threshold, kanal, penerima, hari)
-- **Migration ledger**: `schema_migrations` (version PK, name, applied_at) — dijalankan otomatis oleh migration runner `ensureNormalizedSchema()` saat boot; file migrasi 001–104 berjalan berurutan dalam transaksinya sendiri dan tercatat sekali; migrasi gagal = boot gagal dengan error jelas (tanpa fallback senyap)
+- **Migration ledger**: `schema_migrations` (version PK, name, applied_at) — dijalankan otomatis oleh migration runner `ensureNormalizedSchema()` saat boot; file migrasi bernomor yang tersedia dijalankan oleh migration runner dan dicatat sekali; nomor yang tidak ada adalah gap historis, bukan file yang boleh diasumsikan tersedia. Inventory 29 November 2026 mencapai migration 105. Migrasi gagal = boot gagal dengan error jelas (tanpa fallback senyap)
 
 ### 2.13b Tabel `contracts` (Legacy Spec — Terintegrasi)
 - `id` (VARCHAR(64), PRIMARY KEY)
@@ -265,9 +265,9 @@ Mencatat permohonan bantuan teknis dan pemenuhan SLA layanan.
 - **Indeks Penting**: `idx_audit_entity` ON audit_logs(entity, entity_id, timestamp DESC)
 
 ### 2.16 Tabel `gabah_state` (Bridge Cache & Standalone Snapshot)
-Menyimpan snapshot JSON terpadu seluruh entitas sistem:
+Menyimpan recovery snapshot JSONB untuk domain data sistem. Session aktif tidak disimpan: payload hanya menyertakan `sessions: []` sebagai placeholder kompatibilitas, dan loader menghapus properti `sessions` dari snapshot lama sebelum hydration.
 - `id` (SMALLINT, PRIMARY KEY, CHECK (id = 1))
-- `payload` (JSONB, NOT NULL) — Menyimpan bundle data: `users`, `sessions`, `assets`, `movements`, `loans`, `tickets`, `notifications`, `auditLogs`, `rooms`, `roomReservations`, `categories`, `locations`, `divisions`, `meetingTypes`, `meetingFacilities`
+- `payload` (JSONB, NOT NULL) — Menyimpan bundle data: `users`, `sessions: []` (placeholder kosong; bukan sesi aktif), `assets`, `movements`, `loans`, `tickets`, `notifications`, `auditLogs`, `rooms`, `roomReservations`, `categories`, `locations`, `divisions`, `meetingTypes`, `meetingFacilities`
 - `updated_at` (TIMESTAMPTZ, NOT NULL, DEFAULT NOW())
 
 ---
@@ -370,3 +370,27 @@ Found 47 SQL migration files:
 - `server/migrations/103_system_settings_company_profile.sql`
 
 **NOT VERIFIED by this inventory:** execution order/ledger behavior, actual schema after full migration, foreign-key/index/trigger definitions, upgrade from legacy snapshots, rollback safety, and PostgreSQL restore.
+
+## 10. Current migration filename inventory — main observation 29 November 2026
+
+> This is a filename inventory only, not proof of successful execution, schema correctness, or legacy upgrade safety. Compared with the 23 November snapshot above, four additional migrations are now present. Current directory contains **51 SQL migration files**; gaps in numbering are intentional historical gaps unless a migration ledger proves otherwise.
+
+Additional migrations observed on current `main` after the 23 November inventory:
+
+- `server/migrations/048_dynamic_employee_profile_normalization.sql`
+- `server/migrations/049_dynamic_rbac_read_only_policy.sql`
+- `server/migrations/104_contract_number_sequences.sql`
+- `server/migrations/105_room_reservation_exclusion_constraint.sql`
+
+The earlier 47-file list remains as a dated historical inventory. The current 51-file count was derived from the current `server/migrations/` directory on 29 November 2026. Before schema changes, inspect all 51 migration files and the migration runner; do not edit an already-applied migration to change production schema.
+
+### Current persistence semantics observed in `server/persistence.ts`
+
+- PostgreSQL becomes authoritative after successful initialization.
+- A PostgreSQL pool/runtime/write failure after activation is latched; writes fail closed with HTTP 503 until service recovery and application restart.
+- No silent file-store fallback occurs after PostgreSQL has become authoritative.
+- File-store is allowed only in standalone/development startup modes; production fails fast if PostgreSQL is unavailable.
+- JSON snapshot and `gabah_state` are recovery copies written after PostgreSQL commit, not an alternative authoritative store.
+- Active sessions are memory-only. Persisted payloads contain an empty `sessions: []` placeholder; legacy snapshot session values are stripped before hydration.
+- Full fresh-install, upgrade-from-existing-volume, rollback, backup/restore and schema-parity verification remain separate test obligations.
+
