@@ -264,3 +264,10 @@ The next AI must read `docs/GABAH-DOCUMENTATION-CONTROL.md`, this worklog, curre
 - Updated Implementation Truth Register to current `main` `9bb7fbed8b693159ef88c100e86748099f518320` and main CI #46212826749 (120/120), while keeping open-PR work separate from mainline implementation.
 - PR #368 remains draft; exact-head CI status was not available at this audit point, browser UAT is not run, and its session invalidation is process-local (not a distributed multi-replica revocation guarantee).
 - No application source, migration, database, production configuration, or user data was changed in this documentation pass.
+
+
+## Pass 14 — Update reliability evidence after exact-head CI completion (29 November 2026)
+
+- Rechecked PR #368 workflow run `46270453759` for exact head `42a85426af477385ef9d6c8b2c80357dda259dff`: conclusion SUCCESS, 122/122 steps, no failed steps.
+- Updated `docs/IMPLEMENTATION-TRUTH-REGISTER.md`, `docs/architecture/RBAC.md`, `docs/testing/UAT.md`, and the Vibecoding audit report to record CI PASS while keeping browser UAT NOT RUN and PR #368 unmerged/draft.
+- CI evidence does not remove the known process-local session revocation limitation; multi-replica deployment still requires a shared revocation/session mechanism and separate validation.
