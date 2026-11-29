@@ -54,7 +54,7 @@
 - **Kontrak source-observed saat ini (29 November 2026)**:
   1. Browser SPA memakai cookie HttpOnly `gabah_session` dengan same-origin credentials; token tidak dikembalikan dalam JSON atau disimpan di browser storage.
   2. Server juga menerima Bearer untuk klien API non-browser dan header `x-auth-token` sebagai kompatibilitas.
-  3. Sesi aktif disimpan di registry memori proses. Tabel legacy `user_sessions` tidak dipakai runtime; restart proses mengharuskan login ulang.
+  3. Sesi aktif disimpan di registry memori proses. Tabel legacy `user_sessions` tidak dipakai runtime; restart proses mengharuskan login ulang. Inventory read-only tersedia untuk backup/restore rehearsal; tidak ada purge/drop otomatis dan keputusan pembersihan memerlukan owner approval.
   4. Cookie-based mutations wajib lolos validasi Origin same-origin; identitas dan permission tetap diverifikasi server-side.
   5. **Gap implementasi yang masih terbuka:** runtime masih memiliki guard read-only yang hard-coded pada key Auditor; kebijakan read-only generik untuk role kustom belum selesai (issue #289). Jangan menyatakan enforcement ini sudah sepenuhnya digeneralisasi ke Dynamic RBAC.
 - **Status**: Transport dan lifecycle sesi diverifikasi pada `server/auth.ts`, `server.ts`, `src/services/gabahApi.ts`; policy read-only generik masih PARTIAL: guard Auditor-specific teridentifikasi pada baseline source dan generalisasi ke custom role masih dilacak pada issue #289; endpoint audit dan custom-role UAT tetap diperlukan. Lihat `docs/architecture/API-DESIGN.md`, `docs/architecture/RBAC.md`, dan `docs/IMPLEMENTATION-TRUTH-REGISTER.md`.
