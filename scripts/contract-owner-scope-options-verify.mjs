@@ -35,7 +35,7 @@ assert.doesNotMatch(modal, /gabahApi\.getDivisions\(\)/,
 assert.match(modal, /disabled=\{ownerDomainsLoading \|\| ownerDomains\.length <= 1\}/,
   'non-admin users with multiple explicit scopes must be able to select among them');
 assert.match(modal, /Daftar pilihan dibatasi oleh permission dan scope owner efektif akun ini/);
-assert.match(integration, /Contract owner options union all explicitly assigned division scopes/);
+assert.match(integration, /multiScopeCodes\.join\(','\) === 'GA,IT'/);
 assert.match(integration, /owners=\+multiScopeCodes\.join\(','\)/);
 
 console.log('PASS | contract create-options are filtered by effective owner scopes');
