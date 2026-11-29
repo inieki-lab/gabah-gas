@@ -4,7 +4,7 @@
 **Sistem:** GABAH (*General Asset, Business & Automated Helpdesk*)  
 **Organisasi:** PT Food Station Tjipinang Jaya (Perseroda)  
 **Status:** Rencana UAT; skenario harus dijalankan dan ditandatangani pemilik proses sebelum go-live. Dokumen ini bukan bukti seluruh skenario telah lulus. Ikuti [Documentation Authority & AI Handoff Guide](../GABAH-DOCUMENTATION-CONTROL.md) dan [Master Test Strategy](./MASTER-TEST-STRATEGY.md) untuk menjaga istilah, status, dan bukti tetap konsisten.  
-**Terakhir Diperbarui:** 25 November 2026
+**Terakhir Diperbarui:** 29 November 2026
 
 > **Batas bukti:** Bagian hasil PASS/angka total pengujian yang tercatat dari siklus terdahulu adalah HISTORICAL dan hanya berlaku pada commit/run yang disebutkan di catatan asal. Jangan menganggapnya sebagai hasil UAT pada HEAD saat ini. Setiap siklus baru harus mengisi bukti dan SHA aktual.
 
@@ -221,11 +221,11 @@
 - **Langkah Pengujian**:
   1. **Uji ID Spoofing**: Kirim request API menggunakan token user biasa tetapi menambahkan header `x-user-id: USR-01`.
      - *Hasil Diharapkan*: Server merespon HTTP `403 Forbidden` (`Percobaan manipulasi identitas (ID spoofing) terdeteksi`).
-  2. **Uji Auditor Read-Only**: Login sebagai Karyawan dengan role tambahan Auditor. Coba lakukan request `POST /api/assets` atau `PATCH /api/tickets/1/status`.
-     - *Hasil Diharapkan*: Server merespon HTTP `403 Forbidden` (`Akses ditolak: Peran Auditor memiliki hak akses Read-Only`).
+  2. **Uji Generic Read-Only**: Login sebagai Karyawan dengan role fungsi kustom yang memiliki marker `security.read_only` serta satu permission mutasi. Coba lakukan request `POST /api/assets` atau `PATCH /api/tickets/1/status`.
+     - *Hasil Diharapkan*: Server menolak mutasi dengan HTTP `403 Forbidden`; permission baca dan scope tetap mengikuti grant eksplisit. Ulangi dengan template Auditor untuk memastikan kompatibilitas.
   3. **Uji Unauthenticated Request**: Kirim request `GET /api/assets` tanpa menyertakan header Bearer token.
      - *Hasil Diharapkan*: Server merespon HTTP `401 Unauthorized` (tidak pernah auto-login sebagai Super Admin).
-- **Kriteria Lulus**: Seluruh upaya pelanggaran keamanan ditolak dengan status HTTP yang tepat.
+- **Kriteria Lulus**: Seluruh upaya pelanggaran keamanan ditolak dengan status HTTP yang tepat; marker read-only generik tidak memperluas data visibility.
 
 ---
 
