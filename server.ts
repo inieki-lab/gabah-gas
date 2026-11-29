@@ -2180,7 +2180,8 @@ async function startServer() {
   // uppercase, main_type pada domain kanonikal, is_active default true) sehingga
   // data lama tanpa field baru tetap terbaca konsisten oleh UI.
   app.get('/api/taxonomy/categories', (req, res) => {
-    const source = (db.categories && db.categories.length > 0) ? db.categories : CANONICAL_TAXONOMY;
+    // An empty category master is authoritative after initialization; never repopulate it from demo taxonomy.
+    const source = Array.isArray(db.categories) ? db.categories : [];
     const retiredLocationOwnerCodes = new Set(['SC', 'PIBC']);
     const categories = normalizeCategoryMaster(source).map(category =>
       retiredLocationOwnerCodes.has(String(category.owner_division || '').trim().toUpperCase())
