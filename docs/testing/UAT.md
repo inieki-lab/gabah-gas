@@ -316,8 +316,8 @@ Audit seluruh 10 menu Administration Control Panel menghasilkan perbaikan beriku
   6. Verifikasi logout dan tindakan baca notifikasi yang memang dikecualikan tetap berfungsi; pengecualian tidak boleh membuka mutasi lain.
   7. Cabut permission `security.read_only`, refresh sesi/policy sesuai kontrak, lalu verifikasi perilaku kembali mengikuti permission dan scope yang tersisa.
 - **Kriteria Lulus:** Custom role non-Auditor dengan grant tulis tetap tidak dapat melakukan mutasi selama marker read-only aktif; Superadmin tidak dapat dielevasi melalui kombinasi assignment; read visibility tetap mengikuti scope eksplisit; revoke berlaku lintas instance sesuai SLA refresh policy.
-- **Status implementasi `main` (29 November 2026): PARTIAL.** Enforcement read-only masih memiliki perlakuan khusus untuk role key `auditor`; custom role belum boleh dianggap otomatis read-only hanya karena diberi nama/label tertentu. Issue #289 tetap OPEN.
-- **Bukti branch:** PR #301 (`feat/dynamic-read-only-policy-capability`, head `adc706edcb038b41a35bbfb2ea429f0293777169`) memiliki CI exact-head PASS pada run `45625865976`, tetapi PR masih belum terintegrasi ke `main` dan browser UAT belum dilakukan. CI branch tidak membuktikan implementasi sudah ada di `main`.
+- **Status implementasi `main` (29 November 2026): IMPLEMENTED secara kode, UAT browser belum dilakukan.** PR #301 telah MERGED ke `main` (merge commit `18f068bc2b0a5f5b8137abcf3bf656b3a6f934e6`) dan memperkenalkan capability `security.read_only`; role Auditor tetap kompatibel sebagai sumber policy read-only. Resolver read-only memfilter permission efektif dan deny-write harus tetap dipisahkan dari data visibility.
+- **Bukti otomatis:** PR #301 exact-head CI PASS pada run `45625865976` untuk head `adc706edcb038b41a35bbfb2ea429f0293777169`. Issue #289 masih OPEN sebagai follow-up; jangan menutupnya hanya berdasarkan CI tanpa menuntaskan seluruh acceptance criteria dan browser UAT.
 - **Status Browser UAT:** NOT RUN. Skenario di atas tetap harus dijalankan dengan akun persona nyata pada lingkungan UAT; hasil CI tidak menggantikan UAT.
 
 
@@ -335,7 +335,7 @@ Audit seluruh 10 menu Administration Control Panel menghasilkan perbaikan beriku
 | P0 API security + regression suite | PASS | Main CI #46212826749 |
 | Browser UAT per persona (Admin GABAH/Superadmin, Karyawan, IT, GA, Auditor, Humas, Sekretariat Direksi, ME) | NOT RUN | Perlu akun UAT dan browser pada environment pengguna |
 | Role × menu × module × location matrix | NOT RUN | Uji tiap user/role tambahan, lokasi, direct URL, dan API |
-| Custom Dynamic RBAC read-only | PARTIAL / NOT IN MAIN | Issue #289 open; PR #301 branch CI pass, belum terintegrasi; browser UAT belum dilakukan |
+| Custom Dynamic RBAC read-only | IMPLEMENTED / UAT PENDING | PR #301 merged (`18f068b`); CI #45625865976 PASS; issue #289 follow-up remains open; browser UAT belum dilakukan |
 | Role permission/scope change session invalidation | IN PROGRESS | Combined PR #362; exact-head CI pending; browser UAT wajib |
 | Stalled module-status request timeout/retry | IN PROGRESS | Combined PR #362; exact-head CI pending; browser UAT wajib |
 | Ticket category filter by effective function | CI PASS / UAT PENDING | PR #363, exact-head CI #46130153397; belum merged |
