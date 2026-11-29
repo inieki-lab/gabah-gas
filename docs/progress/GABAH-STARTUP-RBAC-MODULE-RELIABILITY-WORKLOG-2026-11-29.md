@@ -53,3 +53,26 @@
 - Session revocation applies to the current in-memory application process only. It does not claim distributed revocation across multiple app replicas. A scaled deployment requires a shared session/revocation store.
 - Module timeout is a reliability behavior only; it does not grant module access.
 - PR #368 remains draft until exact-head CI is green and code review is complete. No merge/deployment performed.
+
+
+## Follow-up — authoritative collection loading (29 November 2026)
+
+### Core defect found
+
+The portal treated every failed collection request as a successful empty list (`.catch(() => [])`). This hid network/5xx failures and made a partially unavailable backend look like a valid empty business dataset. Three collections (maintenance, vendors, knowledge base) also retained frontend mock/demo records when the backend correctly returned an empty array. That could display stale/demo records as if they were authoritative company data.
+
+### Fix applied
+
+- Replaced blanket per-request `catch(() => [])` with `Promise.allSettled` and independent handling per collection.
+- A successful empty response now clears old state, including maintenance, vendors and knowledge base.
+- HTTP 403 clears that collection for the current persona so data from a previous identity cannot remain visible.
+- HTTP 401 invalidates the whole authenticated view before any other collection response is committed.
+- Network/5xx/invalid response keeps the last known good collection and displays a persistent warning with a retry action; it is no longer represented as an empty dataset.
+- Removed frontend mock-data initialization for maintenance, vendors and knowledge base. Those collections start empty until the backend supplies authoritative records.
+- Added `scripts/authoritative-data-loading-verify.mjs`, npm script and CI step.
+
+### Validation state
+
+- Package JSON parsed successfully after adding the test script.
+- Exact-head CI for current branch head is running; do not claim pass until completed.
+- Browser UAT and Docker/PostgreSQL runtime tests remain NOT RUN.
