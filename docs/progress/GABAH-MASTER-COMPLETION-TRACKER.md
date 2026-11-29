@@ -1,5 +1,7 @@
 # GABAH Master Completion Tracker
 
+> **HISTORICAL SNAPSHOT — 27 November 2026.** This tracker reflects the mainline state and evidence recorded on that date. It is not a live status dashboard; re-fetch current `main`, open PRs, exact-head CI, and UAT before relying on any item as current.
+
 Updated: 2026-11-27
 Integration branch: `main`
 
