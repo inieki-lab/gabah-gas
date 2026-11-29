@@ -41,7 +41,8 @@ Never assume that a document is current because its title says â€œAuthoritativeâ
 
 | Document | Responsibility | Must not be used as |
 |---|---|---|
-| `README.md` | Entry point, current stack/runtime and links to authoritative docs | Proof that every feature works |\n| `docs/GABAH-PRODUCT-CHARTER.md` | Single product direction, scope, delivery gates and definition of done | Evidence that implementation is complete |
+| `README.md` | Entry point, current stack/runtime and links to authoritative docs | Proof that every feature works |
+| `docs/GABAH-PRODUCT-CHARTER.md` | Single product direction, scope, delivery gates and definition of done | Evidence that implementation is complete |
 | `PROJECT-RULES.md` | Mandatory engineering and AI-agent rules | Product requirements catalogue |
 | `docs/PROJECT-CONTEXT.md` | Owner-approved business context and non-negotiable product constraints | Proof that the implementation already conforms |
 | `docs/IMPLEMENTATION-TRUTH-REGISTER.md` | Dated source-inspection facts, partial migrations, and implementation gaps | Test evidence or approval to change business policy |
