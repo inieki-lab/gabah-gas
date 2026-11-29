@@ -1,5 +1,9 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import net from 'node:net';
+import { spawn } from 'node:child_process';
 
 const source = fs.readFileSync(new URL('../src/components/modals/AdministrationModal.tsx', import.meta.url), 'utf8');
 const stateStart = source.indexOf('const [categories, setCategories] = useState<any[]>([]);');
@@ -76,3 +80,126 @@ console.log('PASS | new asset API fails closed when the authoritative category m
 console.log('PASS | category normalizer distinguishes missing legacy state from explicit empty master');
 
 console.log('PASS | taxonomy resolve API fails closed when the authoritative category master is empty');
+
+
+// Disposable live HTTP/restart proof using file-store mode. The CI runner is
+// isolated; preserve and restore its snapshot so this test cannot leak state.
+async function availablePort() {
+  return new Promise((resolve, reject) => {
+    const probe = net.createServer();
+    probe.once('error', reject);
+    probe.listen(0, '127.0.0.1', () => {
+      const address = probe.address();
+      if (!address || typeof address === 'string') {
+        probe.close(() => reject(new Error('Unable to allocate a test port')));
+        return;
+      }
+      probe.close(error => error ? reject(error) : resolve(address.port));
+    });
+  });
+}
+async function waitForServer(base, child, getLog) {
+  for (let i = 0; i < 100; i++) {
+    if (child.exitCode !== null) throw new Error('GABAH test server exited early: ' + getLog().slice(-2500));
+    try {
+      const response = await fetch(base + '/api/health', { signal: AbortSignal.timeout(1000) });
+      if (response.ok) return;
+    } catch { /* wait for boot */ }
+    await new Promise(resolve => setTimeout(resolve, 250));
+  }
+  throw new Error('GABAH test server did not become healthy: ' + getLog().slice(-2500));
+}
+async function stopServer(child) {
+  if (!child || child.exitCode !== null) return;
+  child.kill('SIGTERM');
+  await Promise.race([
+    new Promise(resolve => child.once('exit', resolve)),
+    new Promise(resolve => setTimeout(resolve, 5000)),
+  ]);
+  if (child.exitCode === null) child.kill('SIGKILL');
+}
+async function liveRequest(base, method, route, { token, body } = {}) {
+  const response = await fetch(base + route, {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Cookie: token } : {}),
+      ...(token && !['GET', 'HEAD', 'OPTIONS'].includes(method) ? { Origin: base } : {}),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+    signal: AbortSignal.timeout(10000),
+  });
+  let json = {};
+  try { json = await response.json(); } catch { /* empty body */ }
+  return { status: response.status, json, cookie: response.headers.get('set-cookie') || '' };
+}
+
+const stateFile = path.resolve('server/data/gabah_state.json');
+fs.mkdirSync(path.dirname(stateFile), { recursive: true });
+const originalSnapshot = fs.existsSync(stateFile) ? fs.readFileSync(stateFile, 'utf8') : null;
+const testPassword = crypto.randomBytes(18).toString('base64url');
+const testEnv = {
+  ...process.env,
+  NODE_ENV: 'development',
+  DATABASE_URL: '',
+  GABAH_APP_MODE: 'development',
+  GABAH_INITIAL_ADMIN_PASSWORD: testPassword,
+  GABAH_INITIAL_USER_PASSWORD: testPassword,
+  GABAH_TEST_PASSWORD: '',
+};
+let child = null;
+let logs = '';
+try {
+  fs.writeFileSync(stateFile, JSON.stringify({ categories: [] }), 'utf8');
+  const port = await availablePort();
+  const base = 'http://127.0.0.1:' + port;
+  const boot = () => {
+    logs = '';
+    child = spawn(process.execPath, ['--import', 'tsx', 'server.ts'], {
+      env: { ...testEnv, PORT: String(port) },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    child.stdout.on('data', chunk => { logs += chunk.toString(); });
+    child.stderr.on('data', chunk => { logs += chunk.toString(); });
+    return waitForServer(base, child, () => logs);
+  };
+  await boot();
+  const login = await liveRequest(base, 'POST', '/api/auth/login', {
+    body: { email: 'admin@foodstation.co.id', password: testPassword },
+  });
+  assert.equal(login.status, 200, 'disposable Superadmin login must succeed');
+  const token = login.cookie.split(';', 1)[0];
+  assert.ok(token, 'login must issue an authenticated session cookie');
+
+  const emptyMaster = await liveRequest(base, 'GET', '/api/taxonomy/categories', { token });
+  assert.equal(emptyMaster.status, 200);
+  assert.deepEqual(emptyMaster.json.data, [], 'GET must return the intentionally empty category master');
+
+  const resolve = await liveRequest(base, 'POST', '/api/taxonomy/resolve', {
+    token, body: { nameOrCode: 'HLT' },
+  });
+  assert.equal(resolve.status, 409, 'taxonomy resolve must not expose bootstrap fallback categories');
+
+  const create = await liveRequest(base, 'POST', '/api/assets', {
+    token, body: { category_name_or_code: 'HLT', name: 'Asset must not be created without category master' },
+  });
+  assert.equal(create.status, 409, 'asset create must fail closed while category master is empty');
+
+  await stopServer(child);
+  child = null;
+  await boot();
+  const loginAfterRestart = await liveRequest(base, 'POST', '/api/auth/login', {
+    body: { email: 'admin@foodstation.co.id', password: testPassword },
+  });
+  assert.equal(loginAfterRestart.status, 200, 'Superadmin must be able to sign in after test restart');
+  const tokenAfterRestart = loginAfterRestart.cookie.split(';', 1)[0];
+  const afterRestart = await liveRequest(base, 'GET', '/api/taxonomy/categories', { token: tokenAfterRestart });
+  assert.equal(afterRestart.status, 200);
+  assert.deepEqual(afterRestart.json.data, [], 'explicitly empty category master must survive process restart');
+  console.log('PASS | live HTTP category GET/resolve/asset-create behavior with an empty master');
+  console.log('PASS | empty category master remains empty after a full application restart');
+} finally {
+  await stopServer(child);
+  if (originalSnapshot !== null) fs.writeFileSync(stateFile, originalSnapshot, 'utf8');
+  else if (fs.existsSync(stateFile)) fs.rmSync(stateFile, { force: true });
+}
