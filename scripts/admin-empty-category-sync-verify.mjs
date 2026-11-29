@@ -116,7 +116,10 @@ async function stopServer(child) {
     new Promise(resolve => child.once('exit', resolve)),
     new Promise(resolve => setTimeout(resolve, 5000)),
   ]);
-  if (child.exitCode === null) child.kill('SIGKILL');
+  if (child.exitCode === null) {
+    child.kill('SIGKILL');
+    await new Promise(resolve => child.once('exit', resolve));
+  }
 }
 async function liveRequest(base, method, route, { token, body } = {}) {
   const response = await fetch(base + route, {
