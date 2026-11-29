@@ -278,3 +278,28 @@ The next AI must read `docs/GABAH-DOCUMENTATION-CONTROL.md`, this worklog, curre
 - Checked Markdown-relative file links in the 12 documentation files changed on this branch against the repository tree at the audit branch head.
 - Result: PASS, 0 broken relative file links in the 12 changed documents.
 - Scope limitation: this is not a full link scan of all 47 Markdown files, nor does it validate external URLs or heading anchors.
+
+
+## Pass 16 — Product direction and delivery gates (29 November 2026)
+
+- Added `docs/GABAH-PRODUCT-CHARTER.md` as the single product north star: mission, scope, non-goals, owner-approved business model, delivery gates G0–G6, definition of done, release rules, and current honest status.
+- README now directs all contributors to the Product Charter before treating the rest of the documentation as a roadmap.
+- Documentation Control now identifies the charter as the canonical product-direction document and includes it in mandatory reading.
+- Updated the Master Completion Tracker with current priorities and GitHub queue facts while preserving the 27 November evidence as historical.
+- Explicitly prioritized GABAH completion over the future Windows/Linux endpoint agent and optional extensions.
+
+## Pass 17 — Branch and PR sprawl triage (29 November 2026)
+
+- Captured GitHub inventory: 392 branches across four API pages; 50 open PRs at the initial review.
+- Closed PR #367 as superseded by canonical source candidate #368. PR #367 had 18 changed files; its source/test changes overlap #368, while its documentation corrections were selectively carried into documentation PR #369. Original branch retained for history.
+- Closed PR #361 as superseded by #368. Its module-status timeout, test, package script and CI step are included in #368; original branch retained for history.
+- Latest open PR count after these closures: 43 (25 target `main`, 18 target another feature branch). The full head/base inventory is in `docs/ops/BRANCH-AND-PR-CLEANUP-REGISTER-2026-11-29.md`.
+- Branch deletion was not attempted: the available GitHub connection has no delete-ref operation. Do not claim branches were deleted. Further cleanup requires per-branch comparison against `main` and a supported deletion route.
+
+## Verification and limitations for Passes 16–17
+
+- GitHub API confirmed the Product Charter, README, Documentation Control, Master Completion Tracker, and branch/PR register commits on the documentation branch.
+- PR #369 remains open/draft; direct GitHub PR metadata reports mergeable=true, mergeable_state=unstable at head `76fc19b5`. Exact-head CI for that SHA had not yet appeared when checked; no CI PASS is claimed.
+- PR #368 remains the preferred application-source candidate; its earlier exact-head CI PASS 122/122 does not replace browser UAT.
+- No source code, SQL migration, production data, or runtime behavior was changed in these passes.
+- The 392 branch names were inventoried, but not every branch has yet been diff/ancestry-audited. No blanket claim of complete branch cleanup is made.
