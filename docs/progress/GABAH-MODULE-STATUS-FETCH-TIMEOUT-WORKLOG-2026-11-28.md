@@ -64,3 +64,10 @@
 - The module-status timeout fix is being integrated with the role-policy session invalidation and global 401 handling work on branch `fix/rbac-role-change-session-refresh-2026-11-28` to avoid competing edits to `src/services/gabahApi.ts`.
 - The combined branch keeps the 12-second abort timeout, preserves HTTP 401 status/event handling, and registers both regression contracts in CI.
 - Exact-head CI for the combined branch is pending; browser UAT remains required.
+
+## Combined-branch CI feedback — typed 401-aware catch handler
+
+- First combined CI run #46260090594 failed only at the module timeout source-contract assertion. The timeout implementation itself was present; the old assertion expected an untyped `catch {}` from the standalone branch.
+- PR #362 adds explicit `catch (error: any)` handling so HTTP 401 can trigger global session expiry before the timeout/failure state is shown. The module regression now accepts the typed catch while still requiring fail-closed module state and retry UI.
+- Test-only correction commit: `b3762aa25be5844d52943a9ded297a1b9d584324`.
+- Exact-head CI after this correction: pending; do not reuse the failed intermediate run as current evidence.
