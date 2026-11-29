@@ -244,3 +244,82 @@ The next AI must read `docs/GABAH-DOCUMENTATION-CONTROL.md`, this worklog, curre
 - Cleaned the documentation authority table (removed duplicate WORKLOG row and classified CHANGELOG as chronological history). Added an explicit note that legacy `user_sessions` is schema-only and unused by runtime in the architecture diagram.
 - Preserved active project context, PRD, business rules, requirements, RBAC, implementation truth, current audit addendum, UAT plans, and chronological worklogs. No business policy, source code, migration, or application data changed.
 - Verification: exact-head CI #4048 passed on pre-cross-check head `2994d533`; the additional edits/deletions in this pass require a new exact-head CI run. Markdown-link scan remains not run.
+
+
+## Pass 13 — Reconcile active specifications and choose one reliability integration path (29 November 2026)
+
+- GitHub compare confirmed PR #368 is based directly on current `main` (10 commits ahead, 0 behind). PR #367 is divergent (71 ahead, 1 behind) and not mergeable. Both branches change the same nine implementation files with identical change statistics; #367 additionally carries eight documentation/PRD/UAT/worklog changes.
+- Selected PR #368 as the only candidate source integration. Do not merge PR #367. Ported its relevant documentation changes selectively into this documentation branch; no application code was copied or changed here.
+- Reconciled PRD Administration access with effective Superadmin assignment, RBAC with generic `security.read_only`, ADR-006 session/auth transport and ADR-007 sequence allocation, Business Rules BR-06 owner-domain constraints, and UAT scenarios for contract owners, ticket categories, Superadmin, and generic read-only.
+- Updated Implementation Truth Register to current `main` `9bb7fbed8b693159ef88c100e86748099f518320` and main CI #46212826749 (120/120), while keeping open-PR work separate from mainline implementation.
+- PR #368 remains draft; no exact-head workflow/check result was available at this audit point, browser UAT is not run, and its session invalidation is process-local (not a distributed multi-replica revocation guarantee).
+- No application source, migration, database, production configuration, or user data was changed in this documentation pass.
+
+
+
+
+## Pass 14 — Update reliability evidence after exact-head CI completion (29 November 2026)
+
+- Rechecked PR #368 workflow run `46270453759` for exact head `42a85426af477385ef9d6c8b2c80357dda259dff`: conclusion SUCCESS, 122/122 steps, no failed steps.
+- Updated `docs/IMPLEMENTATION-TRUTH-REGISTER.md`, `docs/architecture/RBAC.md`, `docs/testing/UAT.md`, and the Vibecoding audit report to record CI PASS while keeping browser UAT NOT RUN and PR #368 unmerged/draft.
+- CI evidence does not remove the known process-local session revocation limitation; multi-replica deployment still requires a shared revocation/session mechanism and separate validation.
+
+
+## Pass 15 — Validate relative links in changed documentation (29 November 2026)
+
+- Checked Markdown-relative file links in the 12 documentation files changed on this branch against the repository tree at the audit branch head.
+- Result: PASS, 0 broken relative file links in the 12 changed documents.
+- Scope limitation: this is not a full link scan of all 47 Markdown files, nor does it validate external URLs or heading anchors.
+
+
+## Pass 16 — Product direction and delivery gates (29 November 2026)
+
+- Added `docs/GABAH-PRODUCT-CHARTER.md` as the single product north star: mission, scope, non-goals, owner-approved business model, delivery gates G0–G6, definition of done, release rules, and current honest status.
+- README now directs all contributors to the Product Charter before treating the rest of the documentation as a roadmap.
+- Documentation Control now identifies the charter as the canonical product-direction document and includes it in mandatory reading.
+- Updated the Master Completion Tracker with current priorities and GitHub queue facts while preserving the 27 November evidence as historical.
+- Explicitly prioritized GABAH completion over the future Windows/Linux endpoint agent and optional extensions.
+
+## Pass 17 — Branch and PR sprawl triage (29 November 2026)
+
+- Captured GitHub inventory: 392 branches across four API pages; 50 open PRs at the initial review.
+- Closed PR #367 as superseded by canonical source candidate #368. PR #367 had 18 changed files; its source/test changes overlap #368, while its documentation corrections were selectively carried into documentation PR #369. Original branch retained for history.
+- Closed PR #361 as superseded by #368. Its module-status timeout, test, package script and CI step are included in #368; original branch retained for history.
+- Latest open PR count after these closures: 43 (25 target `main`, 18 target another feature branch). The full head/base inventory is in `docs/ops/BRANCH-AND-PR-CLEANUP-REGISTER-2026-11-29.md`.
+- Branch deletion was not attempted: the available GitHub connection has no delete-ref operation. Do not claim branches were deleted. Further cleanup requires per-branch comparison against `main` and a supported deletion route.
+
+## Verification and limitations for Passes 16–17
+
+- GitHub API confirmed the Product Charter, README, Documentation Control, Master Completion Tracker, and branch/PR register commits on the documentation branch.
+- PR #369 remains open/draft; direct GitHub PR metadata reports mergeable=true, mergeable_state=unstable at head `76fc19b5`. Exact-head CI for that SHA had not yet appeared when checked; no CI PASS is claimed.
+- PR #368 remains the preferred application-source candidate; its earlier exact-head CI PASS 122/122 does not replace browser UAT.
+- No source code, SQL migration, production data, or runtime behavior was changed in these passes.
+- The 392 branch names were inventoried, but not every branch has yet been diff/ancestry-audited. No blanket claim of complete branch cleanup is made.
+
+
+## Pass 18 — Correct database and API architecture drift (29 November 2026)
+
+- Rechecked current `server/persistence.ts`, `server/auth.ts`, `server/runtime-hardening.ts`, `server.ts`, and `src/services/gabahApi.ts` on `main`.
+- Corrected `docs/architecture/DATABASE-DESIGN.md`: PostgreSQL becomes authoritative after startup; runtime PostgreSQL failures latch writes closed (503) instead of silently switching to file-store; JSON and `gabah_state` are recovery copies; active sessions are memory-only and persisted payloads use an empty `sessions: []` placeholder.
+- Refreshed migration inventory: 51 SQL files currently exist. The prior 47-file list is retained as a dated 23 November snapshot; current additions are migrations 048, 049, 104 and 105. Full schema parity and upgrade-path tests remain open.
+- Updated `docs/architecture/API-DESIGN.md` with current source-verified browser cookie attributes, Bearer and legacy x-auth-token resolution, in-memory session limitation, and same-origin Origin validation for cookie-authenticated mutations.
+- Route-by-route endpoint permission/scope parity remains explicitly NOT VERIFIED; these corrections do not imply full API or DB documentation completion.
+
+
+## Pass 19 — Refresh 30 November delivery and branch evidence
+
+- Refreshed GitHub open-PR inventory: 48 open PRs (27 targeting `main`, 21 targeting feature branches). Branch count remains the 29 November observation of 392; it was not re-enumerated in this pass.
+- Updated the master completion tracker with exact-head CI evidence for PRs #368–#374, dependency chains, and explicit UAT/production-inventory gates.
+- Updated the branch cleanup register with the 30 November delta for PRs #370–#374 and refreshed #368/#369 head evidence.
+- Current exact-head passes: #368 123/123; #369 prior head 120/120; #370 120/120; #371 124/124; #372 125/125; #373 121/121; #374 121/121. The current documentation-tracker commit is pending its own exact-head CI.
+- No PR merged, no branch deleted, and no production database or employee assignment modified.
+- Browser UAT remains outstanding; production `user_sessions` inventory remains gated by a protected backup/restore rehearsal and owner approval.
+
+
+## Pass 20 — Reconcile latest owner-domain and contract-scope integration heads
+
+- PR #371 advanced to `213f106b`; exact-head CI #46325228148 passed 124/124, including the new PostgreSQL assertion that a legacy SC Karyawan at OFF-RPC still sees IT loan-pool asset `IT-HLT-2026-0002` after owner-domain retirement.
+- PR #372 advanced to `42f0665d`; exact-head CI #46325267305 passed 125/125 against the updated #371 base, including multi-scope contract options and the parent RPC visibility regression.
+- Refreshed the master completion tracker and branch cleanup register to the latest PR #371/#372 heads and CI evidence.
+- PR #369 prior head `449892c1` passed exact-head CI #46325141720 (120/120); this Pass 20 documentation refresh is a new commit and needs a fresh exact-head CI run.
+- No PR merged; no production database, employee assignment, or live session changed. Browser UAT and production backup/restore inventory remain outstanding.

@@ -224,7 +224,7 @@ Kategori tiket baru adalah `IT`, `GA`, dan `ME` (Mechanical, Electrical & Tim Pe
 - Tidak boleh menampilkan metrik SLA atau kontrak yang tidak berasal dari data aktual.
 
 ### 3.9 Administration Control Panel (Khusus Super Admin)
-- Disediakan secara eksklusif untuk peran `Admin GABAH`:
+- Disediakan secara eksklusif untuk akun yang memiliki assignment Superadmin efektif melalui Dynamic RBAC. Profil utama `Admin GABAH` adalah profil administrasi sistem, tetapi label profil saja tidak boleh dipakai sebagai pengganti pemeriksaan assignment/permission Superadmin pada backend:
   1. Manajemen Pengguna (Tambah, Edit, Nonaktifkan Akun, Reset Password).
   2. Matriks Peran & Izin Akses (RBAC Viewer).
   3. Struktur Organisasi (Kelola Divisi & Departemen dinamis).

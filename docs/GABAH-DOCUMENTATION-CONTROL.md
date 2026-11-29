@@ -3,9 +3,13 @@
 **Purpose:** Shared operating context for every developer and AI agent working on this repository.
 **Applies to:** Dyad, ChatGPT, Codex, Gemini, and human contributors.
 **Status:** Active documentation governance; it does not certify that every feature is complete or production-ready.
-**Last reviewed:** 29 November 2026
+**Last reviewed:** 30 November 2026
 
 > Start here before changing code or documentation. This file defines how repository documents relate to one another; it does not replace product requirements, business decisions, source code, migrations, or test evidence.
+
+## 0.1 Single product direction
+
+Read `docs/GABAH-PRODUCT-CHARTER.md` first for the product mission, scope boundaries, non-negotiable business model, delivery gates, definition of done, and release rules. It is the single roadmap/north-star document. This guide governs documentation authority and handoff; `PROJECT-CONTEXT.md` and `BUSINESS-RULES.md` retain the detailed owner-approved decisions. Do not create a competing roadmap in task worklogs or PR descriptions.
 
 ## 1. Authority order
 
@@ -23,7 +27,7 @@ If business intent and implementation differ, preserve both facts: label the bus
 ## 2. Required reading sequence for every AI/developer
 
 Before any task:
-1. Read this guide and `README.md`.
+1. Read `docs/GABAH-PRODUCT-CHARTER.md`, this guide and `README.md`.
 2. Read `PROJECT-RULES.md` and `docs/PROJECT-CONTEXT.md`.
 3. Read `docs/IMPLEMENTATION-TRUTH-REGISTER.md` to distinguish source-observed behavior from owner-approved intent and test evidence.
 4. Read the relevant product/business rule and architecture documents.
@@ -38,6 +42,7 @@ Never assume that a document is current because its title says “Authoritative�
 | Document | Responsibility | Must not be used as |
 |---|---|---|
 | `README.md` | Entry point, current stack/runtime and links to authoritative docs | Proof that every feature works |
+| `docs/GABAH-PRODUCT-CHARTER.md` | Single product direction, scope, delivery gates and definition of done | Evidence that implementation is complete |
 | `PROJECT-RULES.md` | Mandatory engineering and AI-agent rules | Product requirements catalogue |
 | `docs/PROJECT-CONTEXT.md` | Owner-approved business context and non-negotiable product constraints | Proof that the implementation already conforms |
 | `docs/IMPLEMENTATION-TRUTH-REGISTER.md` | Dated source-inspection facts, partial migrations, and implementation gaps | Test evidence or approval to change business policy |
@@ -46,6 +51,7 @@ Never assume that a document is current because its title says “Authoritative�
 | `docs/product/BUSINESS-RULES.md` | Owner-approved business rules and unresolved decisions | Guesswork inferred from old code |
 | `docs/architecture/ARCHITECTURE.md` | Actual system boundaries and component/data flow | Future architecture unless marked proposed |
 | `docs/architecture/RBAC.md` | Permission, role, scope and enforcement model | UI-only visibility matrix |
+| `docs/architecture/MODULE-LIFECYCLE.md` | Global module availability, registry/API enforcement and lifecycle audit | Substitute for Dynamic RBAC permission/scope |
 | `docs/architecture/DATABASE-DESIGN.md` | Actual schema, migrations, constraints and data lifecycle | A schema design that ignores migrations |
 | `docs/architecture/API-DESIGN.md` | Actual API contracts, auth transport, validation and authorization | Endpoint inventory copied from memory |
 | `docs/architecture/DECISIONS.md` | Dated decisions, rationale, status and supersession | Undated list of aspirations |
@@ -54,6 +60,10 @@ Never assume that a document is current because its title says “Authoritative�
 | `docs/testing/UAT.md` and `MASTER-TEST-STRATEGY.md` | Executable scenarios, expected results and evidence | Evidence of PASS before execution |
 | `CHANGELOG.md` | Dated chronological release/change history | Current implementation status or active business rules |
 | `docs/progress/*WORKLOG*.md` | Chronological work, commits, findings, blockers and next actions | Replacement for current specifications |
+
+### Current repository audit
+
+The repository-wide mapping to the Vibecoding documentation standard, including the Markdown inventory and known stale baselines, is recorded in [VIBECODING-STANDARD-AUDIT-2026-11-29.md](./audits/VIBECODING-STANDARD-AUDIT-2026-11-29.md). Treat that audit as a dated snapshot of its stated base commit; repeat the inventory and reconciliation when main changes materially.
 
 ## 4. Truth labels — mandatory
 
@@ -145,3 +155,11 @@ If work continues in another AI session, the next agent must start with this gui
 - Obsolete top-level audit/architecture snapshot reports that described superseded role, authentication, persistence, or implementation baselines have been removed from the active repository tree.
 - Chronological WORKLOG files remain as historical traceability records. They are not current specifications and must never override the active project context, implementation truth register, requirements, business rules, or executable source.
 - Do not recreate standalone “current state” or “final audit” reports as competing sources of truth. Update the relevant active document and append dated evidence to the appropriate WORKLOG instead.
+
+
+## 30 November 2026 handoff delta
+
+- Current GitHub queue: 48 open PRs (27 target `main`, 21 target feature branches); branch count last enumerated 29 November (392), not refreshed today.
+- The current exact-head CI and dependency evidence is maintained in [GABAH-MASTER-COMPLETION-TRACKER](progress/GABAH-MASTER-COMPLETION-TRACKER.md) and [BRANCH-AND-PR-CLEANUP-REGISTER](ops/BRANCH-AND-PR-CLEANUP-REGISTER-2026-11-29.md).
+- PRs #371–#374 add owner-domain retirement, effective-scope contract owner options, safe legacy-session inventory, and RPC borrower/IT pool loan integration coverage. Their CI passes do not replace browser UAT or production backup/restore review.
+- No PR was merged and no production data was changed during this handoff. Do not describe GABAH as production-ready until dependency chains, browser UAT, production data review, and owner approval are complete.

@@ -5,7 +5,7 @@
 **Server Platform:** Node.js + Express 4.21  
 **Base URL:** `/api`  
 **Status:** Kontrak API baseline; endpoint, autentikasi, validasi, dan otorisasi harus diverifikasi terhadap implementasi pada exact commit.  
-**Terakhir Ditinjau:** 23 November 2026 (baseline source SHA tercatat di atas; handler-level reconciliation masih terbuka)  
+**Terakhir Ditinjau:** 29 November 2026 (auth transport and CSRF behavior rechecked on current main; handler-level endpoint reconciliation remains open)  
 
 ---
 
@@ -16,7 +16,7 @@
 > **Baseline contract, not a verified live endpoint catalogue.** Tabel endpoint dan hak akses di bawah masih harus dicocokkan route-by-route dengan server.ts, middleware, domain services, API client, dan integration tests. Dynamic RBAC permission/scope mengungguli label role statis pada tabel. Jangan gunakan daftar ini sebagai bukti bahwa endpoint aktif atau authorization-nya telah diuji.
 
 ### 1.1 Header Permintaan & Autentikasi
-**Kondisi source yang diperiksa pada `main` 25 November 2026:**
+**Kondisi source yang diperiksa pada `main` 29 November 2026:**
 - **Browser SPA:** `src/services/gabahApi.ts` memakai `credentials: 'same-origin'`. Login menerbitkan cookie `gabah_session` dengan atribut HttpOnly, SameSite=Strict, Path=/, Secure pada production, dan masa berlaku 7 hari. Token tidak dikembalikan dalam JSON atau disimpan di localStorage/sessionStorage.
 - **Klien API non-browser:** middleware juga menerima `Authorization: Bearer <session_token>`. Header `x-auth-token` masih diterima oleh resolver sebagai jalur kompatibilitas; jangan gunakan untuk integrasi baru tanpa keputusan keamanan.
 - **CSRF:** mutasi yang memakai cookie sesi wajib memiliki Origin yang sama dengan origin request; SameSite=Strict menjadi pertahanan tambahan.
@@ -30,6 +30,19 @@ Cookie: gabah_session=<opaque session token>  # HttpOnly is a Set-Cookie attribu
 Authorization: Bearer <session_token>
 Content-Type: application/json
 ```
+
+### 1.1.1 Source verification — 29 November 2026
+
+The following transport/security facts were rechecked against current `main`:
+
+- `src/services/gabahApi.ts` sends browser requests with `credentials: 'same-origin'`.
+- `server.ts` sets `gabah_session` with `HttpOnly`, `SameSite=Strict`, `Path=/`, seven-day max age, and `Secure` in production.
+- `server/auth.ts` resolves session tokens from `Authorization: Bearer`, then `gabah_session` cookie, then legacy `x-auth-token`. New integrations should use Bearer for non-browser API clients; do not use the legacy header for new work.
+- `server/auth.ts` stores active sessions in `db.sessions` (process memory). This is not a shared/distributed session store; a multi-replica deployment must not assume cross-instance revocation.
+- `server/runtime-hardening.ts` rejects cookie-authenticated mutating requests unless the `Origin` exactly matches the request origin. SameSite is defense in depth, not a replacement for Origin validation.
+- `x-user-id` is not an authentication mechanism; the auth resolver explicitly rejects it.
+
+These statements describe the current authentication transport and global CSRF guard only. They do not certify authorization parity for every API route.
 
 ### 1.2 Format Respon Standar
 - **Respon Berhasil (HTTP 200 / 201)**:

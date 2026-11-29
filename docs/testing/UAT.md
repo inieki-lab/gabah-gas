@@ -4,7 +4,7 @@
 **Sistem:** GABAH (*General Asset, Business & Automated Helpdesk*)  
 **Organisasi:** PT Food Station Tjipinang Jaya (Perseroda)  
 **Status:** Rencana UAT; skenario harus dijalankan dan ditandatangani pemilik proses sebelum go-live. Dokumen ini bukan bukti seluruh skenario telah lulus. Ikuti [Documentation Authority & AI Handoff Guide](../GABAH-DOCUMENTATION-CONTROL.md) dan [Master Test Strategy](./MASTER-TEST-STRATEGY.md) untuk menjaga istilah, status, dan bukti tetap konsisten.  
-**Terakhir Diperbarui:** 25 November 2026
+**Terakhir Diperbarui:** 29 November 2026
 
 > **Batas bukti:** Bagian hasil PASS/angka total pengujian yang tercatat dari siklus terdahulu adalah HISTORICAL dan hanya berlaku pada commit/run yang disebutkan di catatan asal. Jangan menganggapnya sebagai hasil UAT pada HEAD saat ini. Setiap siklus baru harus mengisi bukti dan SHA aktual.
 
@@ -137,12 +137,19 @@
 ---
 
 ### Skenario 5: Peminjaman Barang & Deteksi Tabrakan Jadwal (Anti-Collision)
-- **Tujuan**: Membuktikan server menolak tabrakan peminjaman aset yang sama pada tanggal tumpang tindih.
-- **Langkah Pengujian (Happy Path & Collision Test)**:
-  1. Login sebagai `Karyawan` (Hendra). Buka *Peminjaman Barang* $\to$ ajukan pinjaman mobil Toyota Avanza (`GA-KDR-2026-0001`) tanggal 1 s/d 5 Oktober 2026.
-  2. Login sebagai Karyawan dengan role tambahan GA (Siti) $\to$ buka menu *Peminjaman* $\to$ klik *Setujui Pinjaman*. Status berubah `approved`.
-  3. Login sebagai Karyawan lain (atau alih peran) $\to$ ajukan pinjaman untuk mobil Avanza yang sama pada tanggal 3 s/d 7 Oktober 2026 (periode bertabrakan).
-- **Kriteria Lulus**: Permohonan kedua ditolak oleh server dengan pesan error: `Tabrakan Jadwal: Aset sudah direservasi atau dipinjam pada rentang tanggal tersebut.`
+- **Tujuan**: Membuktikan server mencegah dua peminjaman aset yang sama pada rentang tanggal yang tumpang tindih, mempertahankan penguncian aset yang belum benar-benar dikembalikan, dan mengizinkan reservasi masa depan yang tidak bertabrakan sesuai kebijakan yang telah diintegrasikan.
+- **Prasyarat**: Gunakan database UAT terpisah dan satu aset pool sintetis berstatus loanable/available. Jangan memakai record produksi. Pilih aset dari master aktual; jangan mengunci skenario pada nomor aset atau format penomoran korporat yang belum disahkan.
+- **Langkah Pengujian (tanggal relatif terhadap hari UAT)**:
+  1. Login sebagai akun Karyawan UAT. Ajukan pinjaman aset pool yang dipilih dengan periode mulai 10 hari kalender dari tanggal UAT sampai 14 hari kalender dari tanggal UAT.
+  2. Login sebagai pegawai UAT yang memiliki permission/scope approval owner terkait (misalnya GA untuk aset owner GA atau IT untuk aset owner IT). Setujui permohonan; pastikan status menjadi `approved`.
+  3. Login sebagai Karyawan UAT lain. Ajukan aset yang sama untuk periode mulai 12 hari kalender dari tanggal UAT sampai 16 hari kalender dari tanggal UAT (bertumpang tindih dengan permohonan pertama).
+  4. **Overdue custody lock (setelah PR #336 terintegrasi):** buat pinjaman uji yang sudah melewati tanggal rencana kembali tetapi belum memiliki transaksi return/handover selesai; permohonan baru pada rentang yang konflik harus tetap ditolak.
+  5. **Non-overlapping reservation (setelah PR #338 terintegrasi):** pada aset berstatus `reserved`, ajukan periode masa depan yang tidak beririsan dengan reservation/loan yang sudah disetujui; server harus mengizinkan permohonan jika tidak ada konflik aktual.
+- **Kriteria Lulus**:
+  - Permohonan kedua yang overlap ditolak server dengan pesan `Tabrakan Jadwal: Aset sudah direservasi atau dipinjam pada rentang tanggal tersebut.`
+  - Aset overdue yang belum benar-benar dikembalikan tetap terkunci.
+  - Reservasi masa depan non-overlap tidak ditolak hanya karena status agregat aset `reserved`; pemeriksaan harus berdasarkan rentang waktu.
+  - List, detail-by-ID, dan approval tetap memeriksa permission serta owner scope; UI tidak boleh menjadi satu-satunya pengaman.
 
 ---
 
@@ -187,8 +194,8 @@
 ---
 
 ### Skenario 10: Contract Management (Domain Tersendiri) & Kategori Tiket
-1. **Kategori tiket**: ajukan tiket software license (Accurate/M365/VPN) → tercatat kategori `IT`; hardware → `IT`; fasilitas → `GA`; SC → `SC`; PIBC → `PIBC`. Tidak ada opsi License/General/Contract di form.
-2. **Create Contract** untuk GA (security), IT (maintenance firewall), SC (supplier beras), PIBC (layanan pasar) — masing-masing tersimpan dengan PIC divisi terkait.
+1. **Kategori tiket**: kategori tiket baru hanya `IT`, `GA`, dan `ME`. Software/license/SaaS, hardware, jaringan, server, dan akun → `IT`; fasilitas gedung/kendaraan/sarana umum → `GA`; mesin, mekanikal, elektrikal, dan perawatan teknis PIBC → `ME`. `SC`/`PIBC` hanya boleh muncul saat membaca histori tiket lama, bukan sebagai kategori baru. Tidak ada opsi License/General/Contract di form.
+2. **Create Contract** untuk owner domain aktif yang telah disahkan (saat ini minimal IT dan GA) — owner harus berasal dari master aktif dan scope efektif user. Domain owner baru hanya dapat dipakai setelah ditambahkan/diaktifkan eksplisit oleh Superadmin. RPC/SC dan PIBC tidak boleh dipilih sebagai owner baru. Pertahankan dan baca record historis berkode SC/PIBC; jangan mengubahnya lewat skenario UAT.
 3. **Dokumen kontrak**: unggah PDF/DOC/JPG yang sah, unduh kembali sebagai PIC/owner yang berwenang, dan pastikan user di luar scope menerima 404. Restart aplikasi; file harus tetap dapat diunduh. Backup database dan volume uploads harus diuji bersama.
 3. **Reminder 60/35/7 hari**: kontrak dengan end_date mendekati threshold menampilkan status WARNING/URGENT/CRITICAL beserta sisa hari; `POST /api/contracts/reminders/run` mengantre notifikasi sekali per threshold per hari.
 4. **Email & Telegram**: log pengiriman muncul di `GET /api/contracts/:id/notification-logs` dengan status JUJUR per channel: `sent` (terkirim nyata), `skipped` (provider belum dikonfigurasi — memerlukan `GABAH_SMTP_HOST`+`GABAH_SMTP_FROM` untuk email, `TELEGRAM_BOT_TOKEN` untuk Telegram; recipient divisi tanpa email/chat id juga `skipped`), atau `failed` (provider dikonfigurasi tapi gagal — host tak terjangkau, token invalid). **Tidak pernah ada status sukses palsu.** Scheduler otomatis berjalan tiap `GABAH_REMINDER_INTERVAL_MS` (default 1 jam, leader-lock `pg_try_advisory_lock(842201)` untuk multi-instance); status via `GET /api/contracts/reminders/scheduler-status` (Admin-only).
@@ -202,23 +209,23 @@
 - **Langkah Pengujian**:
   1. Login sebagai `IT` atau `GA` atau `Karyawan`. Periksa sidebar menu.
   2. Verifikasi tombol *Administration Control Panel* **tidak tampil**.
-  3. Login sebagai profil `Admin GABAH`.
-  4. Verifikasi tombol *Administration Control Panel* tampil di bagian bawah sidebar.
+  3. Login sebagai akun berprofil utama `Admin GABAH` yang memiliki assignment Superadmin aktif.
+  4. Verifikasi tombol *Administration Control Panel* tampil sesuai effective Superadmin permission; profil Admin GABAH tanpa assignment tersebut tidak boleh otomatis memperoleh hak global.
   5. Buka panel $\to$ uji tab *User Management*, *Organisasi*, *Master Data*, dan *Audit Trail*.
-- **Kriteria Lulus**: Tombol dan modal administrasi terkunci eksklusif untuk profil `Admin GABAH`.
+- **Kriteria Lulus**: Tombol dan modal administrasi hanya tersedia bagi akun dengan assignment Superadmin efektif; profil utama `Admin GABAH` tanpa assignment Superadmin tidak otomatis memperoleh akses.
 
 ---
 
-### Skenario 10: Pengujian Keamanan Negatif (Negative / Security Testing)
-- **Tujuan**: Menguji ketahanan terhadap percobaan bypass dan penolakan mutasi peran Auditor.
+### Skenario 11: Pengujian Keamanan Negatif (Negative / Security Testing)
+- **Tujuan**: Menguji ketahanan terhadap percobaan bypass, penolakan mutasi pada role read-only, dan enforcement backend.
 - **Langkah Pengujian**:
   1. **Uji ID Spoofing**: Kirim request API menggunakan token user biasa tetapi menambahkan header `x-user-id: USR-01`.
      - *Hasil Diharapkan*: Server merespon HTTP `403 Forbidden` (`Percobaan manipulasi identitas (ID spoofing) terdeteksi`).
-  2. **Uji Auditor Read-Only**: Login sebagai Karyawan dengan role tambahan Auditor. Coba lakukan request `POST /api/assets` atau `PATCH /api/tickets/1/status`.
-     - *Hasil Diharapkan*: Server merespon HTTP `403 Forbidden` (`Akses ditolak: Peran Auditor memiliki hak akses Read-Only`).
+  2. **Uji Generic Read-Only**: Login sebagai Karyawan dengan role fungsi kustom yang memiliki marker `security.read_only` serta satu permission mutasi. Coba lakukan request `POST /api/assets` atau `PATCH /api/tickets/1/status`.
+     - *Hasil Diharapkan*: Server menolak mutasi dengan HTTP `403 Forbidden`; permission baca dan scope tetap mengikuti grant eksplisit. Ulangi dengan template Auditor untuk memastikan kompatibilitas.
   3. **Uji Unauthenticated Request**: Kirim request `GET /api/assets` tanpa menyertakan header Bearer token.
      - *Hasil Diharapkan*: Server merespon HTTP `401 Unauthorized` (tidak pernah auto-login sebagai Super Admin).
-- **Kriteria Lulus**: Seluruh upaya pelanggaran keamanan ditolak dengan status HTTP yang tepat.
+- **Kriteria Lulus**: Seluruh upaya pelanggaran keamanan ditolak dengan status HTTP yang tepat; marker read-only generik tidak memperluas data visibility.
 
 ---
 
@@ -253,8 +260,6 @@ Dijalankan fresh terhadap DB PostgreSQL test terisolasi (dibuat & di-drop otomat
 - `npx tsc --noEmit` — PASS (0 error).
 - `npm run build` (Vite + esbuild) — PASS.
 
-> **Catatan historis — bukan status UAT terkini:** Bagian 4.5–4.7 di bawah memuat hasil/temuan bertanggal 1 Oktober 2026 dan catatan lingkungan verifikasi saat itu. Klaim seed, jumlah akun/role login, hasil live test, dan keterbatasan Docker/provider di bagian ini tidak boleh dipakai sebagai bukti kondisi `main` saat ini. Untuk status sekarang gunakan matriks persona Dynamic RBAC di bagian 2 dan tabel release gate pada bagian 5; seluruh browser UAT yang berstatus `NOT RUN` tetap belum lulus.
-
 ### 4.5 Verifikasi Panel Administrasi (audit superadmin, 1 Oktober 2026)
 Audit seluruh 10 menu Administration Control Panel menghasilkan perbaikan berikut (commits `e2441eb`, `129a22b`, dan berikutnya), semua diverifikasi live:
 - **Fake-success dihapus**: Reset Sandi kini endpoint nyata `POST /api/users/:id/reset-password` (CSPRNG, hash PBKDF2, revokasi sesi CR-03, tampil sekali); Rekonsiliasi = audit integritas data nyata + ekspor anomali; Notification Center pakai state tersimpan tanpa tombol uji palsu.
@@ -279,7 +284,7 @@ Audit seluruh 10 menu Administration Control Panel menghasilkan perbaikan beriku
 - **Password uji seragam (dev/UAT saja)**: env `GABAH_TEST_PASSWORD` (diabaikan di production) me-reprovision SEMUA akun kanonikal saat boot. Live-tested: login 6 peran (admin/IT/GA/SC/PIBC/auditor) dengan password uji seragam → semua HTTP 200.
 - **Fix logout**: `onLogout` kini selalu membersihkan token/user/viewMode meski panggilan server gagal (best-effort), `initAuth` menangani token stale (401 → clear + kembali ke login), dan sesi di-restore menampilkan loading alih-alih crash. Logout endpoint `POST /api/auth/logout` tetap terverifikasi P0 (CR-03).
 
-### 4.7 Blocker Pengujian Eksternal (jujur)
+### 4.8 Blocker Pengujian Eksternal (jujur)
 - **Pengiriman email/Telegram nyata (status `sent` pada provider eksternal) belum dapat diuji end-to-end** — tidak ada SMTP relay maupun `TELEGRAM_BOT_TOKEN` di lingkungan verifikasi. Cakupan yang terverifikasi: jalur unconfigured→skipped, jalur gagal→failed dengan alasan jelas, dan pengiriman in-app→sent. Konfigurasi produksi: set env `GABAH_SMTP_*` dan `TELEGRAM_BOT_TOKEN` lalu ulangi verifikasi manual Seksi 3 Skenario 10 poin 4.
 - **Docker build tidak dapat diverifikasi** (Docker tidak tersedia di lingkungan verifikasi).
 
@@ -307,7 +312,7 @@ Audit seluruh 10 menu Administration Control Panel menghasilkan perbaikan beriku
 - **Bukti otomatis:** PR #324, CI run `45643550850` (live organization-model HTTP regression).
 - **Status Browser UAT:** NOT RUN.
 
-### Skenario 2C: Custom Dynamic RBAC Read-Only Policy (setelah integrasi PR #301)
+### Skenario 2E: Custom Dynamic RBAC Read-Only Policy (implemented; UAT pending)
 - **Prasyarat:** Buat role fungsi kustom non-Auditor dan tetapkan permission `security.read_only`; berikan juga satu atau lebih permission tulis untuk memastikan policy deny-write mengalahkan grant tulis. Scope baca harus eksplisit dan terbatas. Jangan gunakan akun/DB produksi.
 - **Langkah:**
   1. Assign role tersebut kepada user uji dengan profil primer Karyawan.
@@ -318,27 +323,37 @@ Audit seluruh 10 menu Administration Control Panel menghasilkan perbaikan beriku
   6. Verifikasi logout dan tindakan baca notifikasi yang memang dikecualikan tetap berfungsi; pengecualian tidak boleh membuka mutasi lain.
   7. Cabut permission `security.read_only`, refresh sesi/policy sesuai kontrak, lalu verifikasi perilaku kembali mengikuti permission dan scope yang tersisa.
 - **Kriteria Lulus:** Custom role non-Auditor dengan grant tulis tetap tidak dapat melakukan mutasi selama marker read-only aktif; Superadmin tidak dapat dielevasi melalui kombinasi assignment; read visibility tetap mengikuti scope eksplisit; revoke berlaku lintas instance sesuai SLA refresh policy.
-- **Status Otomatis:** PASS pada CI exact-head `45643550850` (118/118; termasuk P0 live HTTP, Dynamic RBAC, dan PostgreSQL 17 integration). PR #301 sudah terintegrasi.
+- **Status implementasi `main` (29 November 2026): IMPLEMENTED secara kode, UAT browser belum dilakukan.** PR #301 telah MERGED ke `main` (merge commit `18f068bc2b0a5f5b8137abcf3bf656b3a6f934e6`) dan memperkenalkan capability `security.read_only`; role Auditor tetap kompatibel sebagai sumber policy read-only. Resolver read-only memfilter permission efektif dan deny-write harus tetap dipisahkan dari data visibility.
+- **Bukti otomatis:** PR #301 exact-head CI PASS pada run `45625865976` untuk head `adc706edcb038b41a35bbfb2ea429f0293777169`. Issue #289 masih OPEN sebagai follow-up; jangan menutupnya hanya berdasarkan CI tanpa menuntaskan seluruh acceptance criteria dan browser UAT.
 - **Status Browser UAT:** NOT RUN. Skenario di atas tetap harus dijalankan dengan akun persona nyata pada lingkungan UAT; hasil CI tidak menggantikan UAT.
 
 
-## 5. Status Eksekusi UAT dan Release Gate — 25 November 2026
+## 5. Status Eksekusi UAT dan Release Gate — 29 November 2026
 
-**Kode dan CI bukan bukti browser UAT.** Pada `main` setelah PR #324, pemeriksaan CI exact-head terakhir untuk perubahan aplikasi terkait lulus pada run `45643550850` (118/118). PR #321 juga lulus live HTTP notification-recipient matrix pada run `45641748515`.
+**Baseline repository:** `main` @ `9bb7fbed8b693159ef88c100e86748099f518320`. PR #366 hanya mengubah dokumentasi; tidak mengubah source code, migration, atau data aplikasi.
+
+**CI main exact-head:** PASS — run [#46212826749](https://github.com/inieki-lab/gabah-gas/actions/runs/46212826749), 120/120 steps, pada SHA `9bb7fbed8b693159ef88c100e86748099f518320`. CI ini membuktikan pemeriksaan otomatis yang dijalankan, bukan browser UAT atau kesiapan produksi.
 
 | Aktivitas | Status | Bukti / catatan |
 |---|---|---|
-| TypeScript + production build | PASS | CI exact-head #45643550850 |
-| Docker runtime smoke (Node 22 + PostgreSQL 17 + uploads volume) | PASS | CI exact-head #45643550850 |
-| PostgreSQL 17 fresh DB + persistence integration | PASS | CI exact-head #45643550850 |
-| P0 API security + regression suite | PASS | CI exact-head #45643550850 |
-| Maintenance lifecycle API regression | PASS | CI #45639035905 |
-| Notification role recipient live HTTP | PASS | CI #45641748515 |
-| Facility location malformed-input/atomicity HTTP | PASS | CI #45643550850 |
-| Browser UAT per persona (Admin GABAH, Karyawan + IT, GA, Auditor, Humas, Sekretariat Direksi, ME) | NOT RUN | Perlu akun UAT dan browser pada environment pengguna |
+| TypeScript + production build | PASS | Main CI #46212826749, 120/120 |
+| Docker runtime smoke (Node 22 + PostgreSQL 17 + uploads volume) | PASS | Main CI #46212826749 |
+| PostgreSQL 17 fresh DB + persistence integration | PASS | Main CI #46212826749 |
+| P0 API security + regression suite | PASS | Main CI #46212826749 |
+| Browser UAT per persona (Admin GABAH/Superadmin, Karyawan, IT, GA, Auditor, Humas, Sekretariat Direksi, ME) | NOT RUN | Perlu akun UAT dan browser pada environment pengguna |
+| Role × menu × module × location matrix | NOT RUN | Uji tiap user/role tambahan, lokasi, direct URL, dan API |
+| Custom Dynamic RBAC read-only | IMPLEMENTED / UAT PENDING | PR #301 merged (`18f068b`); CI #45625865976 PASS; issue #289 follow-up remains open; browser UAT belum dilakukan |
+| Role permission/scope change session invalidation | CI PASS / UAT PENDING | PR #368 exact-head CI #46270453759 PASS 122/122; browser UAT wajib |
+| Stalled module-status request timeout/retry | CI PASS / UAT PENDING | PR #368 exact-head CI #46270453759 PASS 122/122; browser UAT wajib |
+| Ticket category filter by effective function | CI PASS / UAT PENDING | PR #363, exact-head CI #46130153397; belum merged |
+| GA Software & SaaS menu boundary | CI PASS / UAT PENDING | PR #364, exact-head CI #46131411374; belum merged |
+| Multi-role owner-scope union | CI PASS / UAT PENDING | PR #365, exact-head CI #46166326847; belum merged |
+| Loan overdue/non-overlap schedule collision | CI PASS / UAT PENDING | PR #336/#338, stacked; no production DB touched |
 | Upgrade rehearsal dari salinan database lama | NOT RUN | Jangan jalankan pada database produksi |
 | Backup dan restore terverifikasi | NOT RUN | Perlu bukti restore, bukan hanya backup job |
 | Staging deployment + rollback rehearsal | NOT RUN | Perlu environment staging |
 | Business-owner sign-off | PENDING | Wajib sebelum go-live |
 
-**Keputusan:** GABAH belum boleh dinyatakan production-ready hanya berdasarkan CI. Selesaikan seluruh aktivitas NOT RUN/PENDING, rekam tanggal, pelaksana, exact SHA, dan bukti hasil pada tabel ini sebelum persetujuan go-live.
+**Aturan interpretasi:** PR dengan CI PASS tetapi belum merged tidak boleh dicatat sebagai implementasi `main`. Browser UAT, upgrade rehearsal, backup/restore, staging rollback, dan persetujuan pemilik proses tetap merupakan release gate.
+
+**Keputusan:** GABAH belum boleh dinyatakan production-ready. Catat tanggal, pelaksana, exact SHA, persona, lokasi, skenario, dan bukti hasil setiap UAT sebelum persetujuan go-live.

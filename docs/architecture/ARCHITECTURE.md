@@ -5,7 +5,7 @@
 **Organisasi:** PT Food Station Tjipinang Jaya (Perseroda)  
 **Versi Arsitektur:** 2026.1.0-enterprise  
 **Status:** Baseline arsitektur; setiap komponen dan diagram wajib direkonsiliasi dengan source code pada commit yang dinyatakan.  
-**Terakhir Ditinjau:** 23 November 2026 (baseline historis; verifikasi diagram dan komponen masih berjalan)  
+**Terakhir Ditinjau:** 29 November 2026 (rekonsiliasi terbatas: auth/RBAC read-only, numbering, dan persistence; inventaris route/diagram lain tetap baseline historis)  
 
 ---
 
@@ -43,7 +43,7 @@ Sistem tidak lagi menggunakan arsitektur warisan (legacy) PHP/Laravel. Seluruh k
 |   - API Rate Limiter (200 req/min per IP)                                         |
 |   - Anti-Spoofing Guard (Rejects unverified x-user-id headers)                    |
 |   - Session Authenticator (HttpOnly cookie for browser; Bearer token for API clients via server/auth.ts)               |
-|   - Legacy Auditor role-key deny-write guard; generic custom-role read-only policy tracked in issue #289                |
+|   - Dynamic RBAC policy resolver with generic `security.read_only` marker; Auditor identity remains separate for legacy global-observer visibility                |
 |   - Role-Based Attention Scoping                                                  |
 |                                                                                   |
 |   [ Domain & Business Services: server/services.ts ]                              |
@@ -54,7 +54,7 @@ Sistem tidak lagi menggunakan arsitektur warisan (legacy) PHP/Laravel. Seluruh k
 |   - Immutable Audit Recorder (Logs all state mutations to audit_logs)             |
 |                                                                                   |
 |   [ Core Engines & Resolvers ]                                                    |
-|   - AssetNumberingEngine (server/numbering.ts) -> Canonical format                |
+|   - AssetNumberingEngine (server/numbering.ts) -> configurable technical numbering; corporate format pending approval                |
 |   - Taxonomy Resolver (server/taxonomy.ts) -> PSAK 16 BUMD mapping                |
 |   - Auth Engine (server/auth.ts & crypto.ts) -> PBKDF2/SHA-256 with salt          |
 |                                                                                   |
@@ -127,11 +127,11 @@ Compose app menunggu database healthy; production fail-fast bila PostgreSQL gaga
 1. **Server Entry Point (`server.ts`)**:
    - Menjalankan Express app pada port 3000 (atau port 80 pada kontainer Docker produksi).
    - Mengikat Vite development middleware saat mode pengembangan aktif.
-   - Mendaftarkan 46 endpoint REST API terotentikasi.
+   - Mendaftarkan endpoint REST API terotentikasi; jumlah dan kontrak route harus mengikuti inventory API pada exact commit.
 2. **Runtime Security Middleware (`server/runtime-hardening.ts`)**:
    - Mencegah peretasan identitas via header `x-user-id` tanpa token (`authenticateRequest`).
    - Menerapkan batasan akses per divisi (scoping aset dan tiket).
-   - Memblokir operasi mutasi dari assignment role key `auditor`; perilaku read-only untuk role custom masih memerlukan policy generik (issue #289).
+   - Menerapkan marker `security.read_only` pada role Dynamic RBAC apa pun untuk menolak mutasi di backend; `isAuditorActor()` tetap terpisah untuk global-observer visibility Auditor. Issue #289 masih terbuka untuk acceptance criteria, endpoint parity, upgrade/fresh DB rehearsal, dan browser UAT.
    - Melindungi API dari serangan denial-of-service/scraping dengan rate limiter (200 req/menit).
 3. **Domain Services (`server/services.ts`)**:
    - `GabahDomainService`: Enkapsulasi seluruh aturan bisnis aset, peminjaman, tiket, reservasi ruang rapat, notifikasi, dan pencatatan audit.
