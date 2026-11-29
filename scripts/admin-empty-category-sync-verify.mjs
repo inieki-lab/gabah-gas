@@ -19,3 +19,22 @@ assert.match(fetchBlock, /setCategories\(mapped\)/,
 console.log('PASS | Administration category list has no fabricated demo defaults');
 console.log('PASS | empty server category list replaces local state with an empty list');
 console.log('PASS | category list is populated only from the authoritative API response');
+
+const server = fs.readFileSync(new URL('../server.ts', import.meta.url), 'utf8');
+const categoryRouteStart = server.indexOf("app.get('/api/taxonomy/categories'");
+const categoryRouteEnd = server.indexOf("app.post('/api/taxonomy/categories'", categoryRouteStart);
+assert.ok(categoryRouteStart >= 0 && categoryRouteEnd > categoryRouteStart, 'category GET route must exist');
+const categoryRoute = server.slice(categoryRouteStart, categoryRouteEnd);
+assert.match(categoryRoute, /const source = Array\.isArray\(db\.categories\) \? db\.categories : \[\];/,
+  'category GET must return the authoritative empty master instead of canonical demo fallback');
+assert.doesNotMatch(categoryRoute, /CANONICAL_TAXONOMY/,
+  'category GET must not substitute canonical demo records for an empty master');
+
+const persistence = fs.readFileSync(new URL('../server/persistence.ts', import.meta.url), 'utf8');
+assert.match(persistence, /if \(Array\.isArray\(state\.categories\)\) db\.categories = state\.categories;/,
+  'an explicitly persisted empty category master must survive hydration/restart');
+assert.doesNotMatch(persistence, /if \(Array\.isArray\(state\.categories\) && state\.categories\.length > 0\)/,
+  'empty persisted category master must not be ignored in favor of the bootstrap seed');
+
+console.log('PASS | category API returns [] when the authoritative master is empty');
+console.log('PASS | explicitly empty category master survives persistence hydration');
