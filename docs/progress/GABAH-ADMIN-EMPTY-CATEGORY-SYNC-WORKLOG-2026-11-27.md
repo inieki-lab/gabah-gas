@@ -65,3 +65,8 @@ The persistence and route patches exposed one deeper shared helper: `normalizeCa
 - Non-empty array: normalize only the supplied master rows.
 
 The regression now covers this distinction in addition to the GET route, restart hydration, Administration UI, and direct asset creation guard. Commits: `1384b753` (normalizer), `3e6e1d50` (regression). New exact-head CI run required after these commits.
+
+
+### Resolution endpoint correction
+
+The same fallback was present in `POST /api/taxonomy/resolve`: it substituted canonical categories when the master was empty. The endpoint now returns HTTP 409 with the same actionable empty-master message instead of presenting a canonical fallback as selectable master data. Regression coverage includes this route. Commits: `bb65110b` (route), `9d2e06d4` (test).
