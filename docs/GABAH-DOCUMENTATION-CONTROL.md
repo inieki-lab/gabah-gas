@@ -3,7 +3,7 @@
 **Purpose:** Shared operating context for every developer and AI agent working on this repository.
 **Applies to:** Dyad, ChatGPT, Codex, Gemini, and human contributors.
 **Status:** Active documentation governance; it does not certify that every feature is complete or production-ready.
-**Last reviewed:** 25 November 2026
+**Last reviewed:** 29 November 2026
 
 > Start here before changing code or documentation. This file defines how repository documents relate to one another; it does not replace product requirements, business decisions, source code, migrations, or test evidence.
 
