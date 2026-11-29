@@ -857,6 +857,20 @@ export default function App() {
 
         {/* Main Content Pane */}
         <main className="gabah-main-content flex-1 p-4 sm:p-6 lg:p-8 min-w-0 overflow-y-auto bg-[#f4f8f5]">
+          {dataLoadErrors.length > 0 && (
+            <section role="alert" className="mb-5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="font-bold">Sebagian data belum berhasil dimuat</p>
+                  <p className="mt-1">Sumber bermasalah: {dataLoadErrors.join(', ')}. Data yang gagal tidak dianggap kosong dan data contoh tidak akan ditampilkan sebagai pengganti.</p>
+                </div>
+                <button type="button" onClick={() => void refreshData()} disabled={isLoading} className="inline-flex items-center gap-2 rounded-lg border border-amber-400 bg-white px-3 py-2 text-xs font-bold disabled:opacity-50">
+                  <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+                  {isLoading ? 'Memuat ulang…' : 'Coba lagi'}
+                </button>
+              </div>
+            </section>
+          )}
           {activeTab === null && (
             <section role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
               <h2 className="font-bold">{moduleStatusLoadFailed ? 'Status modul tidak dapat diverifikasi' : activeModuleKeys === null ? 'Memuat status modul…' : 'Belum ada akses modul aktif'}</h2>
