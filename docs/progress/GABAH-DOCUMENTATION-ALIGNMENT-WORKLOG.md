@@ -256,3 +256,8 @@ The next AI must read `docs/GABAH-DOCUMENTATION-CONTROL.md`, this worklog, curre
 - Full Markdown link validation remains NOT RUN; browser UAT, migration rehearsal, backup/restore, staging rollback, and business sign-off remain release gates.
 - Further reconciliation in the same pass updated `docs/architecture/RBAC.md` to describe the generic `security.read_only` marker and current open-PR status, and `docs/product/BUSINESS-RULES.md` to distinguish active contract owner domains from legacy SC/PIBC location codes.
 - Updated the UAT ticket-category test to IT/GA/ME for new tickets; SC/PIBC remain readable only for historical tickets. Contract UAT now uses active owner-master domains and rejects new SC/PIBC owner choices.
+
+## PR tracking update — 29 November 2026
+
+- The combined auth/session and module-timeout work is now tracked by draft PR #367. PR #362 is closed as superseded; PR #361 remains open only for traceability and points to #367.
+- Active UAT and implementation-truth documents refer to PR #367. CI exact-head and browser UAT are still pending.
