@@ -111,6 +111,7 @@
     "test:auth-rate-limit-memory": "node --import tsx scripts/auth-rate-limit-memory-verify.mjs",
     "test:production-secret-policy": "node --import tsx scripts/production-secret-policy-verify.mjs",
     "test:vendor-knowledge-rbac-fail-closed": "node scripts/vendor-knowledge-rbac-fail-closed-verify.mjs",
+    "test:module-status-timeout": "node scripts/module-status-timeout-verify.mjs",
     "test:rbac-role-change-session-refresh": "node scripts/rbac-role-change-session-refresh-verify.mjs"
   },
   "dependencies": {
