@@ -53,8 +53,8 @@ assert.match(app, /sessionExpiredHandled\.current = false;[\s\S]*setCurrentUser\
   'successful login must reset the expired-session guard');
 assert.match(app, /const handleSessionExpired = \(\) => \{[\s\S]*setCurrentUser\(null\)[\s\S]*setViewMode\('login'\)[\s\S]*setIsLoading\(false\)/,
   'a revoked session must clear the current user and return the app to login');
-assert.match(app, /const recoverDataRequestFailure = \(error: any\) => \{\s*if \(error\?\.status === 401\) throw error;/,
-  'best-effort data refresh must not swallow session-expired responses');
+assert.match(app, /const unauthorized = results\.find\(result =>\s*result\.status === 'rejected' && \(result\.reason as any\)\?\.status === 401\s*\);[\s\S]*if \(unauthorized && unauthorized\.status === 'rejected'\) throw unauthorized\.reason;/,
+  'bulk data refresh must propagate 401 responses instead of treating them as ordinary collection failures');
 assert.match(app, /err\?\.status === 401 && generation === dataRefreshGeneration\.current/,
   'refreshData must handle 401 only for the current authenticated generation');
 assert.match(app, /catch \(error: any\) \{\s*if \(error\?\.status === 401\) \{\s*handleSessionExpired\(\)/,
