@@ -75,7 +75,7 @@ Password tidak boleh dicantumkan di dokumen, log, screenshot, atau commit. Pada 
 - Owner aset tidak sama dengan lokasi fisik. Aset IT tetap owner IT meski berada di PIBC/RPC.
 - IT mengelola aset IT lintas lokasi. GA mengelola aset GA; akses baca ke PC/laptop IT hanya jika permission/scope khusus diberikan, tanpa hak mutasi.
 - Sekdir dan Humas adalah pegawai dengan capability tambahan, bukan pengganti role primer pegawai.
-- Auditor harus tetap read-only walaupun role tambahan lain dimiliki.
+- Setiap role dengan marker `security.read_only` harus tetap read-only walaupun role tambahan lain memberi permission mutasi; marker tersebut tidak memperluas data visibility di luar scope eksplisit. Template Auditor menerima marker kompatibilitas, sedangkan identitas Auditor untuk global-observer visibility tetap merupakan aturan terpisah.
 - Superadmin memiliki akses administrasi penuh.
 
 ## 5. Pemeriksaan semua menu — metode inventory
