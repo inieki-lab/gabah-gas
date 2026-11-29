@@ -54,7 +54,6 @@ Never assume that a document is current because its title says “Authoritative�
 | `docs/testing/UAT.md` and `MASTER-TEST-STRATEGY.md` | Executable scenarios, expected results and evidence | Evidence of PASS before execution |
 | `CHANGELOG.md` | Dated chronological release/change history | Current implementation status or active business rules |
 | `docs/progress/*WORKLOG*.md` | Chronological work, commits, findings, blockers and next actions | Replacement for current specifications |
-| `docs/progress/*WORKLOG*.md` | Chronological work history and dated evidence retained for traceability | Current implementation status or business rules without revalidation |
 
 ## 4. Truth labels — mandatory
 
