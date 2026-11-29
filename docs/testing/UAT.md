@@ -137,12 +137,19 @@
 ---
 
 ### Skenario 5: Peminjaman Barang & Deteksi Tabrakan Jadwal (Anti-Collision)
-- **Tujuan**: Membuktikan server menolak tabrakan peminjaman aset yang sama pada tanggal tumpang tindih.
-- **Langkah Pengujian (Happy Path & Collision Test)**:
-  1. Login sebagai `Karyawan` (Hendra). Buka *Peminjaman Barang* $\to$ ajukan pinjaman mobil Toyota Avanza (`GA-KDR-2026-0001`) tanggal 1 s/d 5 Oktober 2026.
-  2. Login sebagai Karyawan dengan role tambahan GA (Siti) $\to$ buka menu *Peminjaman* $\to$ klik *Setujui Pinjaman*. Status berubah `approved`.
-  3. Login sebagai Karyawan lain (atau alih peran) $\to$ ajukan pinjaman untuk mobil Avanza yang sama pada tanggal 3 s/d 7 Oktober 2026 (periode bertabrakan).
-- **Kriteria Lulus**: Permohonan kedua ditolak oleh server dengan pesan error: `Tabrakan Jadwal: Aset sudah direservasi atau dipinjam pada rentang tanggal tersebut.`
+- **Tujuan**: Membuktikan server mencegah dua peminjaman aset yang sama pada rentang tanggal yang tumpang tindih, mempertahankan penguncian aset yang belum benar-benar dikembalikan, dan mengizinkan reservasi masa depan yang tidak bertabrakan sesuai kebijakan yang telah diintegrasikan.
+- **Prasyarat**: Gunakan database UAT terpisah dan satu aset pool sintetis berstatus loanable/available. Jangan memakai record produksi. Pilih aset dari master aktual; jangan mengunci skenario pada nomor aset atau format penomoran korporat yang belum disahkan.
+- **Langkah Pengujian (tanggal relatif terhadap hari UAT)**:
+  1. Login sebagai akun Karyawan UAT. Ajukan pinjaman aset pool yang dipilih dengan periode mulai 10 hari kalender dari tanggal UAT sampai 14 hari kalender dari tanggal UAT.
+  2. Login sebagai pegawai UAT yang memiliki permission/scope approval owner terkait (misalnya GA untuk aset owner GA atau IT untuk aset owner IT). Setujui permohonan; pastikan status menjadi `approved`.
+  3. Login sebagai Karyawan UAT lain. Ajukan aset yang sama untuk periode mulai 12 hari kalender dari tanggal UAT sampai 16 hari kalender dari tanggal UAT (bertumpang tindih dengan permohonan pertama).
+  4. **Overdue custody lock (setelah PR #336 terintegrasi):** buat pinjaman uji yang sudah melewati tanggal rencana kembali tetapi belum memiliki transaksi return/handover selesai; permohonan baru pada rentang yang konflik harus tetap ditolak.
+  5. **Non-overlapping reservation (setelah PR #338 terintegrasi):** pada aset berstatus `reserved`, ajukan periode masa depan yang tidak beririsan dengan reservation/loan yang sudah disetujui; server harus mengizinkan permohonan jika tidak ada konflik aktual.
+- **Kriteria Lulus**:
+  - Permohonan kedua yang overlap ditolak server dengan pesan `Tabrakan Jadwal: Aset sudah direservasi atau dipinjam pada rentang tanggal tersebut.`
+  - Aset overdue yang belum benar-benar dikembalikan tetap terkunci.
+  - Reservasi masa depan non-overlap tidak ditolak hanya karena status agregat aset `reserved`; pemeriksaan harus berdasarkan rentang waktu.
+  - List, detail-by-ID, dan approval tetap memeriksa permission serta owner scope; UI tidak boleh menjadi satu-satunya pengaman.
 
 ---
 
@@ -209,7 +216,7 @@
 
 ---
 
-### Skenario 10: Pengujian Keamanan Negatif (Negative / Security Testing)
+### Skenario 11: Pengujian Keamanan Negatif (Negative / Security Testing)
 - **Tujuan**: Menguji ketahanan terhadap percobaan bypass dan penolakan mutasi peran Auditor.
 - **Langkah Pengujian**:
   1. **Uji ID Spoofing**: Kirim request API menggunakan token user biasa tetapi menambahkan header `x-user-id: USR-01`.
@@ -277,7 +284,7 @@ Audit seluruh 10 menu Administration Control Panel menghasilkan perbaikan beriku
 - **Password uji seragam (dev/UAT saja)**: env `GABAH_TEST_PASSWORD` (diabaikan di production) me-reprovision SEMUA akun kanonikal saat boot. Live-tested: login 6 peran (admin/IT/GA/SC/PIBC/auditor) dengan password uji seragam → semua HTTP 200.
 - **Fix logout**: `onLogout` kini selalu membersihkan token/user/viewMode meski panggilan server gagal (best-effort), `initAuth` menangani token stale (401 → clear + kembali ke login), dan sesi di-restore menampilkan loading alih-alih crash. Logout endpoint `POST /api/auth/logout` tetap terverifikasi P0 (CR-03).
 
-### 4.7 Blocker Pengujian Eksternal (jujur)
+### 4.8 Blocker Pengujian Eksternal (jujur)
 - **Pengiriman email/Telegram nyata (status `sent` pada provider eksternal) belum dapat diuji end-to-end** — tidak ada SMTP relay maupun `TELEGRAM_BOT_TOKEN` di lingkungan verifikasi. Cakupan yang terverifikasi: jalur unconfigured→skipped, jalur gagal→failed dengan alasan jelas, dan pengiriman in-app→sent. Konfigurasi produksi: set env `GABAH_SMTP_*` dan `TELEGRAM_BOT_TOKEN` lalu ulangi verifikasi manual Seksi 3 Skenario 10 poin 4.
 - **Docker build tidak dapat diverifikasi** (Docker tidak tersedia di lingkungan verifikasi).
 
@@ -305,7 +312,7 @@ Audit seluruh 10 menu Administration Control Panel menghasilkan perbaikan beriku
 - **Bukti otomatis:** PR #324, CI run `45643550850` (live organization-model HTTP regression).
 - **Status Browser UAT:** NOT RUN.
 
-### Skenario 2E: Custom Dynamic RBAC Read-Only Policy (belum terintegrasi ke main)
+### Skenario 2E: Custom Dynamic RBAC Read-Only Policy (implemented; UAT pending)
 - **Prasyarat:** Buat role fungsi kustom non-Auditor dan tetapkan permission `security.read_only`; berikan juga satu atau lebih permission tulis untuk memastikan policy deny-write mengalahkan grant tulis. Scope baca harus eksplisit dan terbatas. Jangan gunakan akun/DB produksi.
 - **Langkah:**
   1. Assign role tersebut kepada user uji dengan profil primer Karyawan.
