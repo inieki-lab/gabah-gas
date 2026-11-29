@@ -1,0 +1,37 @@
+# GABAH — Retire SC/PIBC as Active Owner Domains
+
+- Date: 30 November 2026
+- Related issue: #291
+- Base: `fix/admin-empty-category-master-sync`
+- Branch: `fix/retire-sc-pibc-owner-domains`
+- Status: implementation and regression committed; exact-head CI pending; PostgreSQL upgrade rehearsal and browser UAT pending.
+
+## Confirmed issue
+
+The business model treats RPC/SC and PIBC as office/operational locations, not active owner divisions. Legacy owner codes still existed in the division and category masters. Older persisted snapshots could also omit `is_active`, which the persistence sync interpreted as active. Contract creation had a service-level guard on the stacked base, but the owner master and category seed still needed durable retirement.
+
+## Changes
+
+- Keep the SC and PIBC division rows for history, but ensure both are inactive in the seed and after hydration of old snapshots.
+- Add migration `051_retire_sc_pibc_owner_domains.sql` to set only the SC/PIBC division rows and their owner-category master rows inactive.
+- Normalize SC/PIBC-owned categories as inactive for new asset selection while preserving the category rows and historical asset references.
+- Reject attempts to recreate SC/PIBC as new divisions and prevent deletion of their legacy master rows.
+- Preserve the existing contract service guard that returns 409 for new SC/PIBC-owned contracts.
+- Existing active office-location rows (RPC and PIBC) remain separate and are not modified.
+- Add a CI regression for seed/hydration, category state, migration non-destructiveness, contract guard, and API create/delete protections.
+
+## Data safety
+
+- No `DELETE` against assets, contracts, users, tickets, units, or historical categories.
+- No rewrite of existing `owner_division` values.
+- No role assignment or employee division changes.
+- No automatic mapping from office location to owner.
+- SC/PIBC master rows remain stored as inactive references; office locations remain active separately.
+
+## Validation
+
+- Source-level retirement regression added and registered in CI.
+- Exact-head CI pending.
+- PostgreSQL fresh-install/upgrade migration test must verify SC/PIBC master rows are inactive and historical rows remain present.
+- Browser UAT pending: Superadmin sees legacy rows as inactive/history; new asset and contract forms do not offer SC/PIBC; direct API requests are rejected; existing historical records remain readable.
+- Do not merge before exact-head CI, disposable PostgreSQL verification, and owner approval.
