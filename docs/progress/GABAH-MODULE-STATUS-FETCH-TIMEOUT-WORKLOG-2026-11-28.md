@@ -71,3 +71,9 @@
 - PR #362 adds explicit `catch (error: any)` handling so HTTP 401 can trigger global session expiry before the timeout/failure state is shown. The module regression now accepts the typed catch while still requiring fail-closed module state and retry UI.
 - Test-only correction commit: `b3762aa25be5844d52943a9ded297a1b9d584324`.
 - Exact-head CI after this correction: pending; do not reuse the failed intermediate run as current evidence.
+
+## PR tracking update — 29 November 2026
+
+- The timeout fix originally tracked by PR #361 was combined with session-refresh work in PR #362, then moved without code loss to draft PR #367 after the final regression matcher correction.
+- Current integration target: PR #367, branch `fix/auth-modules-session-timeout-2026-11-29`. Exact-head CI is not yet verified; the failed intermediate CI run #46260090594 predates the corrected matcher and must not be reported as the current result.
+- Browser UAT for stalled `/api/modules` timeout/retry and session-expiry behavior remains pending.
