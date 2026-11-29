@@ -611,3 +611,20 @@ The scripts assert permission/scope checks, active-user eligibility, read-only h
 - No new direct-ID authorization bypass was confirmed in this pass.
 - Endpoint authorization static/live regression coverage is substantially broader, but it does not replace browser UAT with actual business personas.
 - Next release work is operational acceptance: per-persona browser UAT, migration rehearsal against a copy of the existing PostgreSQL database, backup/restore verification, staging deployment and rollback rehearsal, and named business-owner sign-off. Do not declare production-ready until those are recorded.
+
+
+## Follow-up batch — preserve read-only read permissions in the frontend (30 November 2026)
+
+**Confirmed defect:** the backend's generic read-only policy deliberately filters effective permissions to an explicit read allowlist, but `GabahService.hasEffectivePermission()` returned `false` for every permission whenever `isReadOnly()` was true. This denied the UI access to explicitly granted read capabilities as well as write capabilities. It contradicted the backend policy and issue #289 acceptance criteria (read-only must retain scoped reads while denying writes).
+
+### Correction on branch `fix/rbac-readonly-effective-read-permissions`
+
+- Added a frontend read-only permission classifier aligned with `server/rbac-policy.ts` (`read`, `read_*`, `view`, `list`, plus the explicit `reports.export` and `tickets.queue.me` exceptions).
+- Read-only users now pass UI permission checks only when the requested permission is in that allowlist **and** is explicitly present in the server-provided `permission_keys` array.
+- Wildcard grants and all mutation/approval permissions remain denied when read-only is active.
+- Extended the existing Auditor/additional-role regression to cover explicit asset/ticket reads, the two backend allowlist exceptions, and denied write/approval actions. The test is already registered in package scripts and CI.
+- Commits: `886368f8` (implementation), `fde91498` (regression).
+
+### Validation boundary
+
+Source and regression changes are committed; exact-head CI is pending. Browser UAT must confirm a custom read-only persona can open only its scoped read menus/lists and cannot create, edit, approve, delete, or change workflow state. No role assignments or production records were changed.
