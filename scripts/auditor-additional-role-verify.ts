@@ -91,6 +91,17 @@ assert.equal(GabahService.hasEffectivePermission(customReadOnlyRole, 'assets.upd
   'read-only users must not receive write permission in the UI');
 assert.equal(GabahService.hasEffectivePermission(customReadOnlyRole, 'loans.approve'), false,
   'read-only users must not receive approval permission in the UI');
+assert.equal(GabahService.hasEffectivePermission(customReadOnlyRole, 'vendors.read'), false,
+  'read-only users must not receive a read capability that is not explicitly granted');
+
+const readOnlyWildcard = {
+  ...customReadOnlyRole,
+  permission_keys: ['security.read_only', '*'],
+} as UserProfile;
+assert.equal(GabahService.hasEffectivePermission(readOnlyWildcard, 'assets.read'), false,
+  'wildcard must not synthesize a read grant for a read-only user');
+assert.equal(GabahService.hasEffectivePermission(readOnlyWildcard, 'assets.update'), false,
+  'wildcard must not bypass read-only deny-write precedence');
 assert.equal(GabahService.canEditAsset(customReadOnlyRole, asset), false,
   'generic read-only policy must deny asset edits even when another role grants assets.update');
 assert.equal(GabahService.canApproveLoan(customReadOnlyRole), false,
