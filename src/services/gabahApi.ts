@@ -59,28 +59,43 @@ class GabahApiClient {
       'Content-Type': 'application/json',
       ...(options.headers as any),
     };
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 15_000);
 
-    const res = await fetch(endpoint, {
-      ...options,
-      credentials: 'same-origin',
-      headers,
-    });
+    try {
+      const res = await fetch(endpoint, {
+        ...options,
+        signal: options.signal || controller.signal,
+        credentials: 'same-origin',
+        headers,
+      });
 
-    const json = await res.json().catch(() => ({}));
-    if (!res.ok || json.success === false) {
-      if (res.status === 401 && endpoint !== '/api/auth/login' && endpoint !== '/api/auth/me'
-        && typeof window !== 'undefined') {
-        window.dispatchEvent(new Event('gabah:session-expired'));
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || json.success === false) {
+        if (res.status === 401 && endpoint !== '/api/auth/login' && endpoint !== '/api/auth/me'
+          && typeof window !== 'undefined') {
+          window.dispatchEvent(new Event('gabah:session-expired'));
+        }
+        const err: any = new Error(json.message || `Request gagal: ${res.statusText}`);
+        err.status = res.status;
+        err.code = json.code;
+        err.conflict = json.conflict;
+        err.can_override = json.can_override;
+        throw err;
       }
-      const err: any = new Error(json.message || `Request gagal: ${res.statusText}`);
-      err.status = res.status;
-      err.code = json.code;
-      err.conflict = json.conflict;
-      err.can_override = json.can_override;
-      throw err;
-    }
 
-    return json.data !== undefined ? json.data : json;
+      return json.data !== undefined ? json.data : json;
+    } catch (error: any) {
+      if (controller.signal.aborted) {
+        const timeoutError: any = new Error('Waktu tunggu permintaan API habis setelah 15 detik. Silakan coba kembali.');
+        timeoutError.status = 0;
+        timeoutError.code = 'REQUEST_TIMEOUT';
+        throw timeoutError;
+      }
+      throw error;
+    } finally {
+      window.clearTimeout(timeoutId);
+    }
   }
 
   // Users & Auth
