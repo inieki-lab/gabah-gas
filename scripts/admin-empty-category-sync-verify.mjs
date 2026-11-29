@@ -38,3 +38,17 @@ assert.doesNotMatch(persistence, /if \(Array\.isArray\(state\.categories\) && st
 
 console.log('PASS | category API returns [] when the authoritative master is empty');
 console.log('PASS | explicitly empty category master survives persistence hydration');
+
+const services = fs.readFileSync(new URL('../server/services.ts', import.meta.url), 'utf8');
+const createAssetStart = services.indexOf('static async createAsset(');
+const createAssetEnd = services.indexOf('// Enforce Corporate Rules:', createAssetStart);
+assert.ok(createAssetStart >= 0 && createAssetEnd > createAssetStart, 'asset creation service must exist');
+const createAsset = services.slice(createAssetStart, createAssetEnd);
+assert.match(createAsset, /const categoryCatalog = Array\.isArray\(db\.categories\) \? db\.categories : \[\];/,
+  'asset creation must use the authoritative category master without canonical fallback');
+assert.match(createAsset, /if \(categoryCatalog\.length === 0\)[\s\S]*Master kategori aset masih kosong/,
+  'asset creation must fail closed when the authoritative category master is empty');
+assert.doesNotMatch(createAsset, /categoryCatalog = [\s\S]{0,180}CANONICAL_TAXONOMY/,
+  'asset creation must not resurrect canonical categories after an intentional empty master');
+
+console.log('PASS | new asset API fails closed when the authoritative category master is empty');
