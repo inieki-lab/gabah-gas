@@ -85,19 +85,25 @@ Dokumen inti saat ini memuat aturan bahwa RPC/SC dan PIBC adalah lokasi/konteks 
 
 Pada saat audit, `main` berada di `9bb7fbed8b693159ef88c100e86748099f518320`.
 
-Ditemukan dua PR draft terbuka yang mengerjakan ruang masalah sangat berdekatan:
+Ditemukan dua PR draft untuk masalah yang sama:
 
 - PR #367, branch `fix/auth-modules-session-timeout-2026-11-29`, head `89cc792ccd50110c7b61dc765f30f8b9e7f4db4b`.
 - PR #368, branch `fix/startup-rbac-module-reliability-2026-11-29`, head `42a85426af477385ef9d6c8b2c80357dda259dff`.
 
-Keduanya menyentuh refresh/revokasi sesi setelah perubahan Dynamic RBAC dan timeout pemuatan status modul. PR #368 menyebut PR draft, exact-head CI pending dan browser UAT belum dilakukan. PR #367 juga draft dan dilaporkan tidak mergeable saat pemeriksaan. Jangan menulis bahwa perbaikan tersebut sudah menjadi perilaku `main`; review dependensi/diff kedua PR dan pilih satu jalur integrasi yang bersih. Jangan merge otomatis.
+Perbandingan GitHub terhadap `main` menunjukkan:
+- #368: **10 commit ahead, 0 behind**, status compare `ahead`; perubahan source berada pada 9 file yang sama dengan #367 dan memiliki statistik perubahan identik untuk file-file tersebut.
+- #367: **71 commit ahead, 1 behind**, status compare `diverged`; PR dinyatakan tidak mergeable. Selain 9 file implementasi yang sama, #367 membawa 8 perubahan dokumentasi/PRD/UAT dan worklog tambahan. Jadi #367 bukan jalur integrasi yang aman untuk digabungkan langsung.
+- #368 adalah basis implementasi yang lebih bersih karena dibuat langsung dari current `main`. Namun #368 masih draft; status checks/workflow run exact-head belum tersedia pada saat pemeriksaan dan browser UAT belum dilakukan.
+- Perubahan #368 mencakup timeout 12 detik untuk `GET /api/modules`, fail-closed/retry UI, invalidasi sesi pengguna yang terdampak perubahan permission/scope role, serta reset state klien pada HTTP 401.
+- Batasan penting yang sudah diakui worklog #368: revokasi sesi menggunakan registry sesi dan `authVersion` proses aplikasi saat ini; belum menjamin revokasi lintas replica. Deployment multi-replica memerlukan shared session/revocation store.
 
+**Keputusan audit:** pertahankan #368 sebagai satu-satunya kandidat integrasi source. Jangan menggabungkan #367. Port perubahan dokumentasi #367 secara selektif ke jalur dokumentasi setelah diperiksa terhadap current `main`, tanpa menyalin ulang perubahan kode. Jangan menulis bahwa perbaikan sudah menjadi perilaku `main` sebelum merge dan UAT.
 ## 5. Prioritas penyelarasan berikutnya
 
 | Prioritas | Tindakan | Kriteria selesai |
 |---|---|---|
 | P0 | Refresh Implementation Truth Register terhadap main terbaru | Setiap klaim diberi source path/symbol, commit, dan status IMPLEMENTED/PARTIAL/NOT VERIFIED/TESTED |
-| P0 | Rekonsiliasi PR #367/#368 dan status CI/UAT | Satu jalur perubahan yang tidak duplikatif; hasil CI exact-head dan browser UAT dicatat terpisah |
+| P0 | Rekonsiliasi PR #367/#368 dan status CI/UAT | #368 dipilih sebagai kandidat source; #367 diverged dan tidak layak digabung langsung; port docs secara selektif; exact-head CI dan browser UAT masih wajib |
 | P1 | Sinkronkan RBAC, Business Rules, Project Context, PRD | Dua profil primer; role tambahan dinamis; job level/unit/lokasi/scope terpisah; tidak ada role lokasi RPC/PIBC |
 | P1 | Rekonsiliasi API, database, architecture dan module lifecycle | Endpoint, auth transport, schema/migrations, module key, dan alur runtime sesuai source |
 | P1 | Audit seluruh 47 Markdown untuk broken internal links dan referensi file/PR/branch usang | Link internal valid atau ditandai historical; tidak ada instruksi branch/PR lama yang masih tampak aktif |
