@@ -292,7 +292,7 @@ jobs:
       - name: Loan borrower self-return authorization regression
         run: npm run test:loan-borrower-return
 
-      - name: Effective permission UI regression (Superadmin + wildcard)
+      - name: Effective permission UI regression (session restore + Superadmin + wildcard)
         run: npm run test:effective-permission-ui
 
       - name: Loan authorization and state transitions
