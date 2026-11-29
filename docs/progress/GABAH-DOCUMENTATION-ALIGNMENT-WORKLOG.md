@@ -256,14 +256,6 @@ The next AI must read `docs/GABAH-DOCUMENTATION-CONTROL.md`, this worklog, curre
 - No application source, migration, database, production configuration, or user data was changed in this documentation pass.
 
 
-## Pass 13 — Reconcile active specifications and choose one reliability integration path (29 November 2026)
-
-- GitHub compare confirmed PR #368 is based directly on current `main` (10 commits ahead, 0 behind). PR #367 is divergent (71 ahead, 1 behind) and not mergeable. Both branches change the same nine implementation files with identical change statistics; #367 additionally carries documentation/PRD/UAT/worklog changes.
-- Selected PR #368 as the only candidate source integration. Do not merge PR #367. Ported relevant documentation changes selectively into this documentation branch; no application code was copied or changed here.
-- Reconciled PRD Administration access with effective Superadmin assignment, RBAC with generic `security.read_only`, ADR-006 session/auth transport and ADR-007 sequence allocation, Business Rules BR-06 owner-domain constraints, and UAT scenarios for contract owners, ticket categories, Superadmin, and generic read-only.
-- Updated Implementation Truth Register to current `main` `9bb7fbed8b693159ef88c100e86748099f518320` and main CI #46212826749 (120/120), while keeping open-PR work separate from mainline implementation.
-- PR #368 remains draft; exact-head CI status was not available at this audit point, browser UAT is not run, and its session invalidation is process-local (not a distributed multi-replica revocation guarantee).
-- No application source, migration, database, production configuration, or user data was changed in this documentation pass.
 
 
 ## Pass 14 — Update reliability evidence after exact-head CI completion (29 November 2026)
