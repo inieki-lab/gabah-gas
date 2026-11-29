@@ -241,7 +241,7 @@ async function main() {
       "SELECT code, is_active FROM divisions WHERE UPPER(BTRIM(code)) IN ('SC', 'PIBC') ORDER BY code",
     );
     const legacyCategoryRows = await mig.query(
-      "SELECT code, owner_division, is_active FROM asset_categories WHERE UPPER(BTRIM(owner_division)) IN ('SC', 'PIBC') ORDER BY code",
+      "SELECT category.code, owner_division.code AS owner_division, category.is_active FROM asset_categories AS category JOIN divisions AS owner_division ON owner_division.id = category.owner_division_id WHERE UPPER(BTRIM(owner_division.code)) IN ('SC', 'PIBC') ORDER BY category.code",
     );
     record(
       'PostgreSQL migration retires SC/PIBC owner and category choices without deleting master rows',
