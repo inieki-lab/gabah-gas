@@ -248,6 +248,13 @@ function hydrateDbFromState(state: any): void {
   );
   if (Array.isArray(state.locations) && state.locations.length > 0) db.locations = state.locations;
   if (Array.isArray(state.divisions) && state.divisions.length > 0) db.divisions = state.divisions;
+  // SC/RPC and PIBC are legacy location labels, never active owner domains.
+  // Older snapshots omit is_active, so normalize them after merging persisted data.
+  db.divisions = (db.divisions || []).map((division: any) => {
+    const code = String(division?.code || '').trim().toUpperCase();
+    if (code === 'SC' || code === 'PIBC') return { ...division, is_active: false };
+    return { ...division, is_active: division?.is_active !== false };
+  });
   db.divisions = (db.divisions || []).map((division: any) =>
     retiredLocationOwnerCodes.has(String(division?.code || '').trim().toUpperCase())
       ? { ...division, is_active: false }
