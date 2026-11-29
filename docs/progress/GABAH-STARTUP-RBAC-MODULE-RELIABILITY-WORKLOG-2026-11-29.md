@@ -84,3 +84,11 @@ The portal treated every failed collection request as a successful empty list (`
 - Existing caller-supplied AbortSignals are preserved; the module registry retains its stricter 12-second timeout.
 - Timeout errors carry `code=REQUEST_TIMEOUT` and `status=0` so the collection loader can report the affected source rather than hanging forever.
 - The regression script now checks timeout, signal preservation and timer cleanup.
+
+
+### CI correction — effective permission UI regression (29 November 2026)
+
+- Exact-head CI failed at `test:effective-permission-ui` because the regression script still required the removed `gabahApi.getUsers().catch(recoverDataRequestFailure)` implementation.
+- Updated the assertion to verify the current `Promise.allSettled` collection loader and that any 401 is detected and propagated before collection state is committed.
+- Fix commit: `f8dfe35db8bda30d1c4ada9ad2b6791bfcce0547`.
+- A new exact-head CI run is required; previous run is failed and cannot validate this correction.
