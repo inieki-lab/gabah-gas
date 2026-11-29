@@ -22,7 +22,7 @@ assert.match(persistence, /code === 'SC' \|\| code === 'PIBC'[\s\S]*is_active: f
 assert.match(taxonomy, /is_active: raw\.is_active !== false && !\['SC', 'PIBC'\]\.includes/,
   'legacy owner categories remain readable but are inactive for new assets');
 assert.match(migration, /UPDATE divisions[\s\S]*UPPER\(BTRIM\(code\)\) IN \('SC', 'PIBC'\)[\s\S]*is_active = FALSE/);
-assert.match(migration, /UPDATE asset_categories AS category[\s\S]*category\.owner_division_id = owner_division\.id[\s\S]*UPPER\(BTRIM\(owner_division\.code\)\) IN \('SC', 'PIBC'\)[\s\S]*category\.is_active IS DISTINCT FROM FALSE/);
+assert.match(migration, /UPDATE asset_categories AS category[\s\S]*category\.owner_division_id = owner\.id[\s\S]*UPPER\(BTRIM\(owner\.code\)\) IN \('SC', 'PIBC'\)[\s\S]*category\.is_active IS DISTINCT FROM FALSE/);
 assert.doesNotMatch(migration, /DELETE\s+FROM|UPDATE\s+(assets|contracts|users)\b/i,
   'retirement migration must not delete or rewrite historical business records');
 
