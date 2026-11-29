@@ -17,7 +17,6 @@ import {
   Contract,
   AssetMovement
 } from './types';
-import { INITIAL_VENDORS, INITIAL_KNOWLEDGE_BASE, INITIAL_MAINTENANCE_SCHEDULES } from './data/mockData';
 import { gabahApi } from './services/gabahApi';
 import { GabahService } from './services/gabahService';
 
@@ -62,9 +61,9 @@ export default function App() {
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
   const [allUsers, setAllUsers] = useState<UserProfile[]>([]);
-  const [vendors, setVendors] = useState<Vendor[]>(INITIAL_VENDORS);
-  const [knowledgeBase, setKnowledgeBase] = useState<KnowledgeArticle[]>(INITIAL_KNOWLEDGE_BASE);
-  const [maintenanceSchedules, setMaintenanceSchedules] = useState<MaintenanceSchedule[]>(INITIAL_MAINTENANCE_SCHEDULES);
+  const [vendors, setVendors] = useState<Vendor[]>([]);
+  const [knowledgeBase, setKnowledgeBase] = useState<KnowledgeArticle[]>([]);
+  const [maintenanceSchedules, setMaintenanceSchedules] = useState<MaintenanceSchedule[]>([]);
   const [meetingRooms, setMeetingRooms] = useState<MeetingRoom[]>([]);
   const [roomReservations, setRoomReservations] = useState<RoomReservation[]>([]);
   const [contracts, setContracts] = useState<Contract[]>([]);
@@ -79,6 +78,7 @@ export default function App() {
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
   const [activeModuleKeys, setActiveModuleKeys] = useState<string[] | null>(null);
   const [moduleStatusLoadFailed, setModuleStatusLoadFailed] = useState(false);
+  const [dataLoadErrors, setDataLoadErrors] = useState<string[]>([]);
   const [loginEmail, setLoginEmail] = useState('');
   const [currentTab, setCurrentTab] = useState<NavTab>('dashboard');
   const [meetingCategoryFilter, setMeetingCategoryFilter] = useState<'all' | 'consumption' | 'documentation' | 'it_facilities' | 'ga_facilities' | 'high_priority'>('all');
@@ -153,6 +153,7 @@ export default function App() {
     setMovements([]);
     setActiveModuleKeys(null);
     setModuleStatusLoadFailed(false);
+    setDataLoadErrors([]);
     setSelectedAssetForDetail(null);
     setSelectedAssetForEdit(null);
     setSelectedAssetForQr(null);
@@ -191,51 +192,74 @@ export default function App() {
 
   const refreshData = useCallback(async () => {
     const generation = dataRefreshGeneration.current;
-    const recoverDataRequestFailure = (error: any) => {
-      if (error?.status === 401) throw error;
-      return [];
-    };
     try {
       setIsLoading(true);
-      const [fetchedAssets, fetchedLoans, fetchedTickets, fetchedLogs, fetchedUsers, fetchedRooms, fetchedReservations, fetchedContracts, fetchedMaintenances, fetchedVendors, fetchedKnowledge, fetchedMovements] = await Promise.all([
-        gabahApi.getAssets().catch(recoverDataRequestFailure),
-        gabahApi.getLoans().catch(recoverDataRequestFailure),
-        gabahApi.getTickets().catch(recoverDataRequestFailure),
-        gabahApi.getAuditLogs().catch(recoverDataRequestFailure),
-        gabahApi.getUsers().catch(recoverDataRequestFailure),
-        gabahApi.getMeetingRooms().catch(recoverDataRequestFailure),
-        gabahApi.getRoomReservations().catch(recoverDataRequestFailure),
-        gabahApi.getContracts().catch(recoverDataRequestFailure),
-        gabahApi.getMaintenances().catch(recoverDataRequestFailure),
-        gabahApi.getVendors().catch(recoverDataRequestFailure),
-        gabahApi.getKnowledgeArticles().catch(recoverDataRequestFailure),
-        gabahApi.getMovements().catch(recoverDataRequestFailure),
+      const results = await Promise.allSettled([
+        gabahApi.getAssets(),
+        gabahApi.getLoans(),
+        gabahApi.getTickets(),
+        gabahApi.getAuditLogs(),
+        gabahApi.getUsers(),
+        gabahApi.getMeetingRooms(),
+        gabahApi.getRoomReservations(),
+        gabahApi.getContracts(),
+        gabahApi.getMaintenances(),
+        gabahApi.getVendors(),
+        gabahApi.getKnowledgeArticles(),
+        gabahApi.getMovements(),
       ]);
 
       // A role switch/logout may have happened while these requests were in flight.
       // Never commit a response captured under the previous authenticated identity.
       if (generation !== dataRefreshGeneration.current) return;
 
-      if (Array.isArray(fetchedAssets)) setAssets(fetchedAssets);
-      if (Array.isArray(fetchedLoans)) setLoans(fetchedLoans);
-      if (Array.isArray(fetchedTickets)) setTickets(fetchedTickets);
-      if (Array.isArray(fetchedLogs)) setAuditLogs(fetchedLogs);
-      if (Array.isArray(fetchedUsers)) setAllUsers(fetchedUsers);
-      if (Array.isArray(fetchedRooms)) setMeetingRooms(fetchedRooms);
-      if (Array.isArray(fetchedReservations)) setRoomReservations(fetchedReservations);
-      if (Array.isArray(fetchedContracts)) setContracts(fetchedContracts);
-      if (Array.isArray(fetchedMaintenances)) {
-        if (fetchedMaintenances.length > 0) setMaintenanceSchedules(fetchedMaintenances);
-        else console.warn('Backend returned an empty maintenance list; keeping seeded schedules for offline dev.');
-      }
-      if (Array.isArray(fetchedVendors) && fetchedVendors.length > 0) setVendors(fetchedVendors);
-      if (Array.isArray(fetchedKnowledge) && fetchedKnowledge.length > 0) setKnowledgeBase(fetchedKnowledge);
-      if (Array.isArray(fetchedMovements)) setMovements(fetchedMovements);
+      // A revoked/expired session invalidates the entire authenticated view. Handle
+      // it before committing any of the other collection responses.
+      const unauthorized = results.find(result =>
+        result.status === 'rejected' && (result.reason as any)?.status === 401
+      );
+      if (unauthorized && unauthorized.status === 'rejected') throw unauthorized.reason;
+
+      const failedSources: string[] = [];
+      const applyCollection = (index: number, label: string, setter: (value: any[]) => void) => {
+        const result = results[index];
+        if (result.status === 'fulfilled' && Array.isArray(result.value)) {
+          // An empty successful response is authoritative and must clear old/demo data.
+          setter(result.value);
+          return;
+        }
+        if (result.status === 'rejected' && (result.reason as any)?.status === 403) {
+          // A forbidden collection is not visible to this persona; clear any stale
+          // data left by a previous identity rather than retaining it in memory.
+          setter([]);
+          return;
+        }
+        // Network/5xx/invalid responses are not empty datasets. Keep the last known
+        // good value and report the failed source so the user can retry.
+        failedSources.push(label);
+      };
+
+      applyCollection(0, 'Aset', setAssets);
+      applyCollection(1, 'Peminjaman', setLoans);
+      applyCollection(2, 'Tiket', setTickets);
+      applyCollection(3, 'Audit log', setAuditLogs);
+      applyCollection(4, 'Pengguna', setAllUsers);
+      applyCollection(5, 'Ruang rapat', setMeetingRooms);
+      applyCollection(6, 'Reservasi ruang', setRoomReservations);
+      applyCollection(7, 'Kontrak', setContracts);
+      applyCollection(8, 'Pemeliharaan', setMaintenanceSchedules);
+      applyCollection(9, 'Vendor', setVendors);
+      applyCollection(10, 'Knowledge base', setKnowledgeBase);
+      applyCollection(11, 'Pergerakan aset', setMovements);
+      setDataLoadErrors(failedSources);
     } catch (err: any) {
       if (err?.status === 401 && generation === dataRefreshGeneration.current) {
         handleSessionExpired();
       } else {
-        console.error('Failed to fetch from backend:', err);
+        console.error('Failed to fetch authoritative backend data:', err);
+        if (generation === dataRefreshGeneration.current) {
+          setDataLoadErrors(['Data aplikasi']);
+        }
       }
     } finally {
       if (generation === dataRefreshGeneration.current) setIsLoading(false);
