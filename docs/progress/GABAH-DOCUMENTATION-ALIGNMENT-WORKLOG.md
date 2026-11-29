@@ -261,3 +261,12 @@ The next AI must read `docs/GABAH-DOCUMENTATION-CONTROL.md`, this worklog, curre
 
 - The combined auth/session and module-timeout work is now tracked by draft PR #367. PR #362 is closed as superseded; PR #361 remains open only for traceability and points to #367.
 - Active UAT and implementation-truth documents refer to PR #367. CI exact-head and browser UAT are still pending.
+
+## Pass 12 — Reconcile contract owner, ticket category, Superadmin, and loan UAT fixtures (29 November 2026)
+
+- Updated BR-06 in `docs/product/BUSINESS-RULES.md`: new contracts use active owner domains from the approved master (currently IT/GA); RPC/SC and PIBC are locations/units, not new owner domains. Historical contract references remain readable and are not mass-rewritten. Review date now records the limited sections checked (BR-00, BR-04b, BR-06, BR-07.1).
+- Updated UAT ticket categories to IT/GA/ME for new tickets; SC/PIBC are history-only. Contract UAT rejects new SC/PIBC owner choices and uses the active owner master.
+- Replaced hard-coded October 2026 loan test dates and fixed vehicle number with dates relative to the UAT execution date and a synthetic loanable asset. Added explicit cases for overdue custody lock and future non-overlapping reservations, conditional on PRs #336/#338 being integrated.
+- Corrected duplicate UAT numbering for the security test and verification blocker; marked custom Dynamic RBAC read-only as implemented with browser UAT pending.
+- Corrected the PRD Administration Control Panel requirement: access is granted by effective Superadmin assignment through Dynamic RBAC, not by the `Admin GABAH` primary-profile label alone. RBAC persona fixture now explicitly records the Superadmin assignment.
+- Full Markdown link validation remains NOT RUN. Remaining browser UAT, upgrade rehearsal, backup/restore, staging rollback, and business sign-off remain release gates.
