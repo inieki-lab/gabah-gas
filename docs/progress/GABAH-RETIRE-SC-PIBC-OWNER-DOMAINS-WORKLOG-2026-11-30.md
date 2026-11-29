@@ -43,3 +43,6 @@ The business model treats RPC/SC and PIBC as office/operational locations, not a
 - The next run applied migration 051 and passed the CR-04/CR-05 PostgreSQL/API integration, including retained legacy asset/contract visibility and 409 guards. It then failed in the older T2B-1 fixture because it used inactive SC-owned category `MSN` to create a GA asset.
 - Updated that fixture to use active GA category `INV-P` for the GA owner/unit test and the SC/PIBC owner-rejection probes (commit `c8f24301`). This aligns the test data with the new owner taxonomy rather than weakening the policy.
 - New exact-head CI after the fixture correction is pending. The previous failed run is retained as evidence; do not mark the PR green until the new run completes.
+
+
+- The stacked contract-owner UI PR moved inactive-owner filtering from the modal into the new server-side scoped options endpoint. Updated the legacy-retirement static regression to accept either the prior local filter or the stronger server-authoritative scope filter, while still requiring SC/PIBC exclusion. Commit: `4d0d5a15`.
