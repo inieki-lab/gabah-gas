@@ -46,6 +46,7 @@ Never assume that a document is current because its title says â€œAuthoritativeâ
 | `docs/product/BUSINESS-RULES.md` | Owner-approved business rules and unresolved decisions | Guesswork inferred from old code |
 | `docs/architecture/ARCHITECTURE.md` | Actual system boundaries and component/data flow | Future architecture unless marked proposed |
 | `docs/architecture/RBAC.md` | Permission, role, scope and enforcement model | UI-only visibility matrix |
+| `docs/architecture/MODULE-LIFECYCLE.md` | Global module availability, registry/API enforcement and lifecycle audit | Substitute for Dynamic RBAC permission/scope |
 | `docs/architecture/DATABASE-DESIGN.md` | Actual schema, migrations, constraints and data lifecycle | A schema design that ignores migrations |
 | `docs/architecture/API-DESIGN.md` | Actual API contracts, auth transport, validation and authorization | Endpoint inventory copied from memory |
 | `docs/architecture/DECISIONS.md` | Dated decisions, rationale, status and supersession | Undated list of aspirations |
