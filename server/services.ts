@@ -7,7 +7,7 @@ import { validateAssetLocation, resolveAssetLocationIdByText } from './asset-loc
 import { persistDataStore, reserveAssetNumberSequence, isPostgresPersistenceActive, isPostgresFailureLatched } from './persistence';
 import { requestContext } from './requestContext';
 import { canSeeContract } from './contracts';
-import { isSuperadminActor, isAuditorActor, isReadOnlyActor, getUserRbacPolicies, hasRbacPermission, hasRbacScope } from './rbac-policy';
+import { isSuperadminActor, isAuditorActor, isReadOnlyActor, getUserRbacPolicies, hasRbacPermission, hasRbacScope, resolveDivisionScopeAuthority } from './rbac-policy';
 import { parseLoanDateTimestamp } from '../shared/loan-datetime';
 
 /**
@@ -71,29 +71,7 @@ function hasRoomPermission(actor: ServerUser, permissionKey: string, legacyRole?
  * (deny-by-default; pemanggil tetap memeriksa permission operasi & rule legacy).
  */
 export function getDynamicAssetWriteAuthority(user: ServerUser): { all: boolean; divisions: Set<string>; excludedDivisions: Set<string> } {
-  const result = { all: false, divisions: new Set<string>(), excludedDivisions: new Set<string>() };
-  const policies = getUserRbacPolicies(String(user.id));
-  for (const policy of policies) {
-    if (policy.isSuperadmin) {
-      result.all = true;
-      result.divisions.clear();
-      return result;
-    }
-    for (const scope of policy.scopes) {
-      if (scope.module != null && scope.module !== '*' && scope.module !== 'assets') continue;
-      if (scope.type === 'all') result.all = true;
-      else if (scope.type === 'division') {
-        const value = scope.value == null ? '' : String(scope.value).trim().toUpperCase();
-        if (value) result.divisions.add(value);
-      } else if (scope.type === 'division_except') {
-        // An exclusion scope means broad owner coverage with a deny-list.
-        result.all = true;
-        const value = scope.value == null ? '' : String(scope.value).trim().toUpperCase();
-        if (value) result.excludedDivisions.add(value);
-      }
-    }
-  }
-  return result;
+  return resolveDivisionScopeAuthority(getUserRbacPolicies(String(user.id)), 'assets');
 }
 
 /**
@@ -183,36 +161,33 @@ function assetMatchesAssetScope(asset: ServerAsset, scope: AssetScopeSpec, user:
 export function assetVisibleUnderDynamicScopes(user: ServerUser, asset: ServerAsset): boolean {
   const owner = String(asset.owner_division || '').trim().toUpperCase();
   if (!owner) return false;
+  const policies = getUserRbacPolicies(String(user.id));
+  if (policies.length === 0 || policies.some(policy => policy.isSuperadmin)) return false; // superadmin handled by caller
   const scopes = dynamicScopesForUser(user);
   if (scopes == null) return false; // tanpa policy/scope: deny-by-default
-  const excluded = scopes.some(scope => scope.type === 'division_except' && textEquals(asset.owner_division, scope.value));
-  const explicitOwnerGrant = scopes.some(scope => scope.type === 'division' && assetMatchesAssetScope(asset, scope, user));
-  const otherScopedGrant = !excluded && scopes.some(scope =>
-    !['all', 'division', 'division_except'].includes(scope.type) && assetMatchesAssetScope(asset, scope, user)
+  const ownerAuthority = resolveDivisionScopeAuthority(policies, 'assets');
+  const explicitOwnerGrant = ownerAuthority.divisions.has(owner);
+  const broadOwnerGrant = ownerAuthority.all && !ownerAuthority.excludedDivisions.has(owner);
+  const otherScopedGrant = scopes.some(scope =>
+    ['own', 'unit', 'location'].includes(scope.type) && assetMatchesAssetScope(asset, scope, user)
   );
-  return explicitOwnerGrant || (!excluded && (
-    scopes.some(scope => scope.type === 'all') ||
-    otherScopedGrant ||
-    scopes.some(scope => scope.type === 'division_except' && assetMatchesAssetScope(asset, scope, user))
-  ));
+  return explicitOwnerGrant || broadOwnerGrant || otherScopedGrant;
 }
 
 function filterAssetsByDynamicScopes(assets: ServerAsset[], user: ServerUser): ServerAsset[] {
-  if (getUserRbacPolicies(String(user.id)).some(policy => policy.isSuperadmin)) return assets;
+  const policies = getUserRbacPolicies(String(user.id));
+  if (policies.some(policy => policy.isSuperadmin)) return assets;
   const scopes = dynamicScopesForUser(user);
   if (scopes == null) return [];
+  const ownerAuthority = resolveDivisionScopeAuthority(policies, 'assets');
+  const otherScopes = scopes.filter(scope => ['own', 'unit', 'location'].includes(scope.type));
   const classifiedOwnerAssets = assets.filter(asset => String(asset.owner_division || '').trim().length > 0);
   return classifiedOwnerAssets.filter(asset => {
-    const excluded = scopes.some(scope => scope.type === 'division_except' && textEquals(asset.owner_division, scope.value));
-    const explicitOwnerGrant = scopes.some(scope => scope.type === 'division' && assetMatchesAssetScope(asset, scope, user));
-    const otherScopedGrant = !excluded && scopes.some(scope =>
-      !['all', 'division', 'division_except'].includes(scope.type) && assetMatchesAssetScope(asset, scope, user)
-    );
-    return explicitOwnerGrant || (!excluded && (
-      scopes.some(scope => scope.type === 'all') ||
-      otherScopedGrant ||
-      scopes.some(scope => scope.type === 'division_except' && assetMatchesAssetScope(asset, scope, user))
-    ));
+    const owner = String(asset.owner_division || '').trim().toUpperCase();
+    const explicitOwnerGrant = ownerAuthority.divisions.has(owner);
+    const broadOwnerGrant = ownerAuthority.all && !ownerAuthority.excludedDivisions.has(owner);
+    const otherScopedGrant = otherScopes.some(scope => assetMatchesAssetScope(asset, scope, user));
+    return explicitOwnerGrant || broadOwnerGrant || otherScopedGrant;
   });
 }
 

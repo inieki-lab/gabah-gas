@@ -89,6 +89,9 @@ jobs:
       - name: Dynamic RBAC module scope fail-closed regression
         run: npm run test:rbac-module-scope-fail-closed
 
+      - name: Dynamic RBAC multi-role owner-scope union regression
+        run: npm run test:rbac-multi-role-scope
+
       - name: Employee profile capability normalization regression
         run: npm run test:employee-role-normalization
 
