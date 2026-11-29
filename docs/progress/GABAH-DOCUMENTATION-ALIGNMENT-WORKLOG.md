@@ -244,3 +244,13 @@ The next AI must read `docs/GABAH-DOCUMENTATION-CONTROL.md`, this worklog, curre
 - Cleaned the documentation authority table (removed duplicate WORKLOG row and classified CHANGELOG as chronological history). Added an explicit note that legacy `user_sessions` is schema-only and unused by runtime in the architecture diagram.
 - Preserved active project context, PRD, business rules, requirements, RBAC, implementation truth, current audit addendum, UAT plans, and chronological worklogs. No business policy, source code, migration, or application data changed.
 - Verification: exact-head CI #4048 passed on pre-cross-check head `2994d533`; the additional edits/deletions in this pass require a new exact-head CI run. Markdown-link scan remains not run.
+
+
+## Pass 13 — Reconcile active specifications and choose one reliability integration path (29 November 2026)
+
+- GitHub compare confirmed PR #368 is based directly on current `main` (10 commits ahead, 0 behind). PR #367 is divergent (71 ahead, 1 behind) and not mergeable. Both branches change the same nine implementation files with identical change statistics; #367 additionally carries eight documentation/PRD/UAT/worklog changes.
+- Selected PR #368 as the only candidate source integration. Do not merge PR #367. Ported its relevant documentation changes selectively into this documentation branch; no application code was copied or changed here.
+- Reconciled PRD Administration access with effective Superadmin assignment, RBAC with generic `security.read_only`, ADR-006 session/auth transport and ADR-007 sequence allocation, Business Rules BR-06 owner-domain constraints, and UAT scenarios for contract owners, ticket categories, Superadmin, and generic read-only.
+- Updated Implementation Truth Register to current `main` `9bb7fbed8b693159ef88c100e86748099f518320` and main CI #46212826749 (120/120), while keeping open-PR work separate from mainline implementation.
+- PR #368 remains draft; no exact-head workflow/check result was available at this audit point, browser UAT is not run, and its session invalidation is process-local (not a distributed multi-replica revocation guarantee).
+- No application source, migration, database, production configuration, or user data was changed in this documentation pass.
