@@ -27,7 +27,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import pg from 'pg';
 import net from 'node:net';
 
@@ -243,6 +243,24 @@ async function main() {
     record('Migration 002 legacy user_sessions table exists only as historical schema',
       'table_exists=true', String(legacySessionTable.rows[0]?.table_exists),
       legacySessionTable.rows[0]?.table_exists === true);
+
+    const legacyInventoryOutput = execFileSync(
+      process.execPath,
+      ['scripts/legacy-user-sessions-inventory.mjs'],
+      {
+        encoding: 'utf8',
+        env: { ...process.env, GABAH_INVENTORY_DATABASE_URL: TEST_DB_URL },
+        timeout: 15000,
+      },
+    );
+    const legacyInventory = JSON.parse(legacyInventoryOutput);
+    record('Read-only legacy session inventory runs against disposable PostgreSQL',
+      'recognized table; 0 rows; no token values read',
+      `table=${legacyInventory.table_exists}; rows=${legacyInventory.row_count}; token_read=${legacyInventory.token_values_read}; mutated=${legacyInventory.database_mutated}`,
+      legacyInventory.table_exists === true
+        && legacyInventory.row_count === 0
+        && legacyInventory.token_values_read === false
+        && legacyInventory.database_mutated === false);
 
     // ---------- Last active Superadmin guard: cross-connection race regression ----------
     // The test database is isolated for this run. Snapshot and restore every
