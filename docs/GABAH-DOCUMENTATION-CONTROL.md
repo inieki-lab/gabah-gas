@@ -55,6 +55,10 @@ Never assume that a document is current because its title says “Authoritative�
 | `CHANGELOG.md` | Dated chronological release/change history | Current implementation status or active business rules |
 | `docs/progress/*WORKLOG*.md` | Chronological work, commits, findings, blockers and next actions | Replacement for current specifications |
 
+### Current repository audit
+
+The repository-wide mapping to the Vibecoding documentation standard, including the Markdown inventory and known stale baselines, is recorded in [VIBECODING-STANDARD-AUDIT-2026-11-29.md](./audits/VIBECODING-STANDARD-AUDIT-2026-11-29.md). Treat that audit as a dated snapshot of its stated base commit; repeat the inventory and reconciliation when main changes materially.
+
 ## 4. Truth labels — mandatory
 
 Use one of these labels for every material feature, rule or technical statement:
