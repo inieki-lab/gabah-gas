@@ -7,6 +7,10 @@
 
 > Start here before changing code or documentation. This file defines how repository documents relate to one another; it does not replace product requirements, business decisions, source code, migrations, or test evidence.
 
+## 0.1 Single product direction
+
+Read `docs/GABAH-PRODUCT-CHARTER.md` first for the product mission, scope boundaries, non-negotiable business model, delivery gates, definition of done, and release rules. It is the single roadmap/north-star document. This guide governs documentation authority and handoff; `PROJECT-CONTEXT.md` and `BUSINESS-RULES.md` retain the detailed owner-approved decisions. Do not create a competing roadmap in task worklogs or PR descriptions.
+
 ## 1. Authority order
 
 When sources disagree, do not silently choose one. Record the conflict and resolve it using this order:
@@ -23,7 +27,7 @@ If business intent and implementation differ, preserve both facts: label the bus
 ## 2. Required reading sequence for every AI/developer
 
 Before any task:
-1. Read this guide and `README.md`.
+1. Read `docs/GABAH-PRODUCT-CHARTER.md`, this guide and `README.md`.
 2. Read `PROJECT-RULES.md` and `docs/PROJECT-CONTEXT.md`.
 3. Read `docs/IMPLEMENTATION-TRUTH-REGISTER.md` to distinguish source-observed behavior from owner-approved intent and test evidence.
 4. Read the relevant product/business rule and architecture documents.
@@ -37,7 +41,7 @@ Never assume that a document is current because its title says â€œAuthoritativeâ
 
 | Document | Responsibility | Must not be used as |
 |---|---|---|
-| `README.md` | Entry point, current stack/runtime and links to authoritative docs | Proof that every feature works |
+| `README.md` | Entry point, current stack/runtime and links to authoritative docs | Proof that every feature works |\n| `docs/GABAH-PRODUCT-CHARTER.md` | Single product direction, scope, delivery gates and definition of done | Evidence that implementation is complete |
 | `PROJECT-RULES.md` | Mandatory engineering and AI-agent rules | Product requirements catalogue |
 | `docs/PROJECT-CONTEXT.md` | Owner-approved business context and non-negotiable product constraints | Proof that the implementation already conforms |
 | `docs/IMPLEMENTATION-TRUTH-REGISTER.md` | Dated source-inspection facts, partial migrations, and implementation gaps | Test evidence or approval to change business policy |
