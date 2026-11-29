@@ -116,10 +116,10 @@ Perbandingan GitHub terhadap `main` menunjukkan:
 Setelah pemetaan awal, dokumen aktif berikut diselaraskan secara selektif berdasarkan source dan bukti main yang tersedia:
 
 - `PRD.md`: akses Administration Control Panel mengikuti assignment Superadmin efektif, bukan label profil utama semata.
-- `docs/architecture/RBAC.md`: marker `security.read_only` berlaku sebagai kebijakan read-only generik; identitas Auditor/global-observer tetap terpisah; status baseline diperbarui ke 29 November.
+- `docs/architecture/RBAC.md` dan `docs/architecture/ARCHITECTURE.md`: marker `security.read_only` berlaku sebagai kebijakan read-only generik; identitas Auditor/global-observer tetap terpisah; angka endpoint historis dan label numbering canonical yang belum disahkan dihapus/dikualifikasi.
 - `docs/architecture/DECISIONS.md`: ADR-006 dikoreksi agar tidak lagi menyebut Bearer-only atau tabel `user_sessions` sebagai kontrak aktif; ADR-007 membedakan reservasi sequence PostgreSQL dari standar nomor korporat yang masih menunggu persetujuan.
 - `docs/product/BUSINESS-RULES.md`: BR-06 menegaskan owner kontrak berasal dari master aktif; RPC/SC dan PIBC bukan owner baru, sedangkan histori lama dipertahankan.
-- `docs/testing/UAT.md`: skenario kontrak, kategori tiket IT/GA/ME, assignment Superadmin, dan generic read-only direkonsiliasi; UAT browser tetap NOT RUN.
+- `docs/testing/UAT.md` dan `docs/testing/MASTER-TEST-STRATEGY.md`: skenario kontrak, kategori tiket IT/GA/ME, assignment Superadmin, dan generic read-only direkonsiliasi; UAT browser tetap NOT RUN.
 - `docs/IMPLEMENTATION-TRUTH-REGISTER.md`: baseline main dan CI 120/120 dicatat; pekerjaan PR #368 tetap dipisahkan dari main karena belum merged.
 - `docs/progress/GABAH-DOCUMENTATION-ALIGNMENT-WORKLOG.md`: Pass 13 mencatat keputusan integrasi dan file yang diselaraskan.
 
