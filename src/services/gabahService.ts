@@ -657,8 +657,23 @@ export class GabahService {
       || (!Array.isArray(user.permission_keys) && user.role === 'Admin GABAH');
   }
 
+  /** Keep this allowlist aligned with server/rbac-policy.ts. Read-only is deny-write, not deny-read. */
+  static isReadOnlyPermissionKey(permission: string): boolean {
+    const key = String(permission || '').trim().toLowerCase();
+    const segments = key.split('.');
+    return key === 'security.read_only' || segments.some(segment =>
+      segment === 'read' || segment.startsWith('read_') || segment === 'view' || segment === 'list'
+    ) || key === 'reports.export' || key === 'tickets.queue.me';
+  }
+
   static hasEffectivePermission(user: UserProfile, permission: string): boolean {
-    if (this.isReadOnly(user)) return false;
+    if (this.isReadOnly(user)) {
+      // The backend has already filtered permission_keys to explicit read-only
+      // grants. Never let a wildcard or a write permission bypass that policy.
+      return this.isReadOnlyPermissionKey(permission)
+        && Array.isArray(user.permission_keys)
+        && user.permission_keys.includes(permission);
+    }
     if (this.isSuperAdmin(user)) return true;
     return Array.isArray(user.permission_keys)
       && (user.permission_keys.includes('*') || user.permission_keys.includes(permission));
