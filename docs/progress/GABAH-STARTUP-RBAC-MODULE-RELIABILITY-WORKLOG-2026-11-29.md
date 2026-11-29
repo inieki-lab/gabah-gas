@@ -76,3 +76,11 @@ The portal treated every failed collection request as a successful empty list (`
 - Package JSON parsed successfully after adding the test script.
 - Exact-head CI for current branch head is running; do not claim pass until completed.
 - Browser UAT and Docker/PostgreSQL runtime tests remain NOT RUN.
+
+
+### Additional core protection — bounded API requests
+
+- The common `gabahApi.request()` path now applies a 15-second AbortController timeout to standard API calls, covering response parsing as well as the fetch.
+- Existing caller-supplied AbortSignals are preserved; the module registry retains its stricter 12-second timeout.
+- Timeout errors carry `code=REQUEST_TIMEOUT` and `status=0` so the collection loader can report the affected source rather than hanging forever.
+- The regression script now checks timeout, signal preservation and timer cleanup.
