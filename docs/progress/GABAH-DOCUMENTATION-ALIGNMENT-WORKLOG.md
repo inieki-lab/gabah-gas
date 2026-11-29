@@ -304,3 +304,13 @@ The next AI must read `docs/GABAH-DOCUMENTATION-CONTROL.md`, this worklog, curre
 - Refreshed migration inventory: 51 SQL files currently exist. The prior 47-file list is retained as a dated 23 November snapshot; current additions are migrations 048, 049, 104 and 105. Full schema parity and upgrade-path tests remain open.
 - Updated `docs/architecture/API-DESIGN.md` with current source-verified browser cookie attributes, Bearer and legacy x-auth-token resolution, in-memory session limitation, and same-origin Origin validation for cookie-authenticated mutations.
 - Route-by-route endpoint permission/scope parity remains explicitly NOT VERIFIED; these corrections do not imply full API or DB documentation completion.
+
+
+## Pass 19 — Refresh 30 November delivery and branch evidence
+
+- Refreshed GitHub open-PR inventory: 48 open PRs (27 targeting `main`, 21 targeting feature branches). Branch count remains the 29 November observation of 392; it was not re-enumerated in this pass.
+- Updated the master completion tracker with exact-head CI evidence for PRs #368–#374, dependency chains, and explicit UAT/production-inventory gates.
+- Updated the branch cleanup register with the 30 November delta for PRs #370–#374 and refreshed #368/#369 head evidence.
+- Current exact-head passes: #368 123/123; #369 prior head 120/120; #370 120/120; #371 124/124; #372 125/125; #373 121/121; #374 121/121. The current documentation-tracker commit is pending its own exact-head CI.
+- No PR merged, no branch deleted, and no production database or employee assignment modified.
+- Browser UAT remains outstanding; production `user_sessions` inventory remains gated by a protected backup/restore rehearsal and owner approval.
