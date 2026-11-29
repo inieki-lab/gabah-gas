@@ -13,7 +13,7 @@ The business model treats RPC/SC and PIBC as office/operational locations, not a
 ## Changes
 
 - Keep the SC and PIBC division rows for history, but ensure both are inactive in the seed and after hydration of old snapshots.
-- Add existing migration `106_retire_legacy_owner_domains.sql` to set only the SC/PIBC division rows and their owner-category master rows inactive.
+- Rely on existing migration `106_retire_legacy_owner_domains.sql` in the parent stack; it already sets SC/PIBC division and category rows inactive through the correct owner foreign key.
 - Normalize SC/PIBC-owned categories as inactive for new asset selection while preserving the category rows and historical asset references.
 - Reject attempts to recreate SC/PIBC as new divisions and prevent deletion of their legacy master rows.
 - Preserve the existing contract service guard that returns 409 for new SC/PIBC-owned contracts.
@@ -39,8 +39,8 @@ The business model treats RPC/SC and PIBC as office/operational locations, not a
 
 ## CI findings and regression fixture reconciliation
 
-- Initial production image smoke exposed that `asset_categories` stores owner through `owner_division_id`, not a text `owner_division` column. Existing migration 106 and the PostgreSQL regression query were corrected to join `divisions.id` (commits `cd93bfe9`, `648afd0b`, static assertion `4a5db227`).
-- The next run applied migration 106 and passed the CR-04/CR-05 PostgreSQL/API integration, including retained legacy asset/contract visibility and 409 guards. It then failed in the older T2B-1 fixture because it used inactive SC-owned category `MSN` to create a GA asset.
+- Initial review briefly introduced a duplicate migration 051 using a nonexistent text `owner_division` column. Inspection found migration 106 already performs the retirement correctly through `asset_categories.owner_division_id`; the duplicate migration 051 was deleted. The CR-04/CR-05 regression query uses the same FK join; static regression now validates migration 106.
+- The PostgreSQL run applied the existing migration 106 and passed the CR-04/CR-05 integration, including retained legacy asset/contract visibility and 409 guards. It then failed in the older T2B-1 fixture because it used inactive SC-owned category `MSN` to create a GA asset.
 - Updated that fixture to use active GA category `INV-P` for the GA owner/unit test and the SC/PIBC owner-rejection probes (commit `c8f24301`). This aligns the test data with the new owner taxonomy rather than weakening the policy.
 - New exact-head CI after the fixture correction is pending. The previous failed run is retained as evidence; do not mark the PR green until the new run completes.
 
