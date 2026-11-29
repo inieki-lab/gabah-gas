@@ -628,3 +628,8 @@ The scripts assert permission/scope checks, active-user eligibility, read-only h
 ### Validation boundary
 
 Source and regression changes are committed; exact-head CI is pending. Browser UAT must confirm a custom read-only persona can open only its scoped read menus/lists and cannot create, edit, approve, delete, or change workflow state. No role assignments or production records were changed.
+
+
+### Additional regression boundary
+
+Extended the read-only UI regression to prove that an ungranted read permission remains unavailable and a literal wildcard in the client permission array cannot synthesize read access or bypass deny-write. The backend effective-permission response remains the authority; the frontend allowlist is an additional presentation guard. Commit: `6058e777`. Exact-head CI must rerun.
