@@ -43,3 +43,14 @@ The initial UI-only correction was insufficient. Review of the parent branch fou
 ### Validation boundary
 
 The expanded regression is committed but exact-head CI has not yet been observed. A disposable PostgreSQL/API test proving an actually empty category master across restart and CRUD remains required; source-contract checks alone are not runtime proof.
+
+
+### Additional correction — empty category master must also block asset creation
+
+A deeper backend trace found that `createAsset()` still substituted `CANONICAL_TAXONOMY` whenever `db.categories` was empty. Even after the GET endpoint returned `[]`, a direct caller could still submit a canonical category code and create an asset outside the empty authoritative master. This contradicted the server-authoritative category contract.
+
+- New asset creation now returns HTTP 409 with an actionable message when the category master is explicitly empty.
+- Bootstrap categories remain available on a fresh install because `server/db.ts` seeds them; only an intentionally empty master fails closed.
+- The regression now checks the UI, GET route, persistence hydration, and direct asset-create service guard.
+- Commits: `dd6d3e5e` (service guard), `c610a6c6` (regression).
+- A new exact-head CI run is required after these additions; previous run #46320410147 (123/123) validated the earlier API/hydration patch, not this additional guard.
