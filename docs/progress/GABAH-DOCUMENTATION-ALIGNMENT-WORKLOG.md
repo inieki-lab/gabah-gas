@@ -303,3 +303,12 @@ The next AI must read `docs/GABAH-DOCUMENTATION-CONTROL.md`, this worklog, curre
 - PR #368 remains the preferred application-source candidate; its earlier exact-head CI PASS 122/122 does not replace browser UAT.
 - No source code, SQL migration, production data, or runtime behavior was changed in these passes.
 - The 392 branch names were inventoried, but not every branch has yet been diff/ancestry-audited. No blanket claim of complete branch cleanup is made.
+
+
+## Pass 18 — Correct database and API architecture drift (29 November 2026)
+
+- Rechecked current `server/persistence.ts`, `server/auth.ts`, `server/runtime-hardening.ts`, `server.ts`, and `src/services/gabahApi.ts` on `main`.
+- Corrected `docs/architecture/DATABASE-DESIGN.md`: PostgreSQL becomes authoritative after startup; runtime PostgreSQL failures latch writes closed (503) instead of silently switching to file-store; JSON and `gabah_state` are recovery copies; active sessions are memory-only and persisted payloads use an empty `sessions: []` placeholder.
+- Refreshed migration inventory: 51 SQL files currently exist. The prior 47-file list is retained as a dated 23 November snapshot; current additions are migrations 048, 049, 104 and 105. Full schema parity and upgrade-path tests remain open.
+- Updated `docs/architecture/API-DESIGN.md` with current source-verified browser cookie attributes, Bearer and legacy x-auth-token resolution, in-memory session limitation, and same-origin Origin validation for cookie-authenticated mutations.
+- Route-by-route endpoint permission/scope parity remains explicitly NOT VERIFIED; these corrections do not imply full API or DB documentation completion.
