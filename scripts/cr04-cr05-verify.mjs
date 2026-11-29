@@ -839,6 +839,7 @@ async function main() {
         token: scToken,
         body: {
           asset_id: rpcItPoolAsset.id,
+          asset_ids: [rpcItPoolAsset.id],
           purpose: 'Uji integrasi RPC warehouse meminjam MacBook IT',
           start_date: loanDate(3),
           due_date: loanDate(5),
@@ -874,6 +875,7 @@ async function main() {
           token: scToken,
           body: {
             asset_id: rpcItPoolAsset.id,
+          asset_ids: [rpcItPoolAsset.id],
             purpose: 'Uji jadwal kedua non-overlap pada aset reserved',
             start_date: loanDate(6),
             due_date: loanDate(8),
@@ -889,6 +891,7 @@ async function main() {
           token: scToken,
           body: {
             asset_id: rpcItPoolAsset.id,
+          asset_ids: [rpcItPoolAsset.id],
             purpose: 'Uji jadwal bentrok harus ditolak',
             start_date: loanDate(4),
             due_date: loanDate(6),
