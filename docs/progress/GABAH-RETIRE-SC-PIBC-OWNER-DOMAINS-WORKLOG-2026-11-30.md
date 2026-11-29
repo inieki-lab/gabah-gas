@@ -49,3 +49,6 @@ The business model treats RPC/SC and PIBC as office/operational locations, not a
 
 
 - A subsequent T2B-2 location regression also used inactive SC-owned category `MSN` for GA-owned test assets. Updated its four GA fixtures to active GA category `INV-P` so the test continues to isolate physical-location behavior rather than fail at category eligibility. Commit: `1f98fb0e`.
+
+
+- Added a cross-boundary regression after owner-domain retirement: legacy SC employee `sc.warehouse@foodstation.co.id` remains a Karyawan at `OFF-RPC` and must still see the IT-owned, loanable MacBook Air M2 pool asset `IT-HLT-2026-0002`. This prevents deactivating an owner domain from accidentally removing ordinary employee loan-pool visibility. New exact-head CI pending.
