@@ -832,8 +832,8 @@ async function main() {
       returnedMacbookLoan?.status || 'seed loan missing',
       adminSeedLoans.status === 200 && returnedMacbookLoan?.status === 'returned');
 
-    const loanDate = (daysAhead: number) => new Date(Date.now() + daysAhead * 86400000).toISOString().slice(0, 10);
-    let rpcFirstLoan: any = null;
+    const loanDate = (daysAhead) => new Date(Date.now() + daysAhead * 86400000).toISOString().slice(0, 10);
+    let rpcFirstLoan = null;
     if (rpcItPoolAsset && scLogin.status === 200) {
       const firstRequest = await req(base, 'POST', '/api/loans', {
         token: scToken,
