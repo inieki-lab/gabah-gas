@@ -271,3 +271,10 @@ The next AI must read `docs/GABAH-DOCUMENTATION-CONTROL.md`, this worklog, curre
 - Rechecked PR #368 workflow run `46270453759` for exact head `42a85426af477385ef9d6c8b2c80357dda259dff`: conclusion SUCCESS, 122/122 steps, no failed steps.
 - Updated `docs/IMPLEMENTATION-TRUTH-REGISTER.md`, `docs/architecture/RBAC.md`, `docs/testing/UAT.md`, and the Vibecoding audit report to record CI PASS while keeping browser UAT NOT RUN and PR #368 unmerged/draft.
 - CI evidence does not remove the known process-local session revocation limitation; multi-replica deployment still requires a shared revocation/session mechanism and separate validation.
+
+
+## Pass 15 — Validate relative links in changed documentation (29 November 2026)
+
+- Checked Markdown-relative file links in the 12 documentation files changed on this branch against the repository tree at the audit branch head.
+- Result: PASS, 0 broken relative file links in the 12 changed documents.
+- Scope limitation: this is not a full link scan of all 47 Markdown files, nor does it validate external URLs or heading anchors.
