@@ -199,6 +199,9 @@ jobs:
           GABAH_TEST_PG_ADMIN_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
         run: npm run test:legacy-contract-migration
 
+      - name: Legacy user_sessions source contract and safe inventory
+        run: npm run test:legacy-user-sessions-inventory
+
       - name: P0 security verification (live HTTP assertions)
         run: node scripts/p0-security-verify.mjs
 
