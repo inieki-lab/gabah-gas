@@ -1,6 +1,6 @@
 # GABAH — Branch & Pull Request Cleanup Register
 
-**Snapshot:** 29 November 2026 (GitHub API observation)  
+**Snapshot:** 29 November 2026 with 30 November delta (GitHub API observation)  
 **Repository:** `inieki-lab/gabah-gas`  
 **Purpose:** Prevent parallel branch sprawl, duplicate implementation, and accidental integration of dependent or stale work.  
 **Status:** Inventory captured; full branch-by-branch retirement audit remains in progress.
@@ -10,9 +10,10 @@
 ## 1. Repository scale observed
 
 - Branches returned: **392** across 100 + 100 + 100 + 92 entries per page (page 4 checked for remainder).
-- Open PRs after closing superseded PRs #361 and #367: **43**.
-- Open PRs targeting `main`: **25`.
-- Open PRs targeting another feature branch: **18`.
+- Open PRs after the 30 November refresh: **48**.
+- Open PRs targeting `main`: **27`.
+- Open PRs targeting another feature branch: **21`.
+- The detailed all-open-PR table below is the 29 November base snapshot; see the 30 November delta section for PRs #370–#374 and refreshed heads.
 - Default integration branch: `main`.
 - This scale is not healthy for a project of this size. The team must stop creating parallel branches without a dependency plan.
 
@@ -31,8 +32,8 @@
 |---|---|---|
 | PR #367 | CLOSED as duplicate/superseded | Shared source/test changes consolidated into #368; docs reconciled in #369. PR remains unmerged; original branch retained for traceability. |
 | PR #361 | CLOSED as superseded | Its module timeout implementation/test is included in #368; #368 also adds role-session refresh. Original branch retained for traceability. |
-| PR #368 | KEEP as canonical source candidate | Targets `main`, 10 files, previously verified exact-head CI PASS 122/122 on `42a85426`; browser UAT remains NOT RUN and process-local session limitation remains. |
-| PR #369 | KEEP as canonical documentation alignment | Targets `main`; carries this charter and documentation governance. Must pass exact-head CI before merge. |
+| PR #368 | KEEP as canonical source candidate | Targets `main`, 10 files, exact-head CI PASS 123/123 on `af6a56fb`; browser UAT remains NOT RUN and process-local session limitation remains. |
+| PR #369 | KEEP as canonical documentation alignment | Targets `main`; carries this charter and documentation governance. Exact-head CI PASS 120/120 on `b82035c0`; current tracker update is being validated in this PR. |
 
 Closing a PR does not delete its branch or erase its history.
 
@@ -84,7 +85,19 @@ Closing a PR does not delete its branch or erase its history.
 | #41 | ai/gpt6/endpoint-agent-design | `5e8f7a24` | main | Draft | Unknown | docs: propose secure Windows/Linux endpoint inventory agent |
 | #36 | fix/user-menu-location-rbac-audit | `91ac09e3` | main | Ready | Unknown | fix(rbac): audit user menus and permission-based actions |
 
-## 5. Integration hazards
+## 5. 30 November delta — new PRs and refreshed exact-head evidence
+
+| PR | Head branch | Head SHA | Base branch | Status | Exact-head CI | Notes |
+|---:|---|---|---|---|---|---|
+| #370 | `fix/ga-readonly-permission-frontend-2026-11-29` | `8da66816` | main | Draft | #46321092327 — SUCCESS 120/120 | Read-only persona frontend enforcement; browser UAT pending |
+| #371 | `fix/retire-sc-pibc-owner-domains` | `8b879e02` | #347 parent branch | Draft | #46323279974 — SUCCESS 124/124 | SC/PIBC legacy owner domains inactive; historical records preserved |
+| #372 | `fix/contract-owner-options-effective-scopes` | `f6ac3eab` | #371 | Draft | #46323372362 — SUCCESS 125/125 | Contract owner choices use union of effective scopes; multi-scope PostgreSQL test passes |
+| #373 | `fix/legacy-user-sessions-inventory` | `9fc52344` | main | Draft | #46324656801 — SUCCESS 121/121 | Safe aggregate-only inventory; production inventory and owner approval pending |
+| #374 | `test/rpc-borrower-it-pool-loan-flow` | `00676d39` | #338 | Draft | #46324553499 — SUCCESS 121/121 | RPC borrower → IT MacBook request/approval/non-overlap/overlap PostgreSQL flow |
+
+PR #371/#372 are stacked on the Administration master-data chain (#347); PR #374 is stacked on loan PRs #338/#336. PR #373 is independent. None of these PRs was merged in this work. Browser UAT remains outstanding for all application flows; production database inventory remains outstanding for #373.
+
+## 6. Integration hazards
 
 - PRs whose base is not `main` are dependency-chain members, not standalone merge candidates. Their parent must be identified and integrated first, or the change must be safely replayed onto `main`.
 - A PR marked mergeable by GitHub is not automatically correct, tested, or safe.
@@ -94,7 +107,7 @@ Closing a PR does not delete its branch or erase its history.
 - Old audit/security PRs #115/#116/#118/#119/#125 have non-main bases and require special review; do not merge as a group.
 - The PR queue includes multiple admin/master-data chains (#345–#352), asset/loan fixes (#332/#335/#336/#338), and RBAC/navigation fixes (#353/#358/#365). Treat each dependency graph as a unit.
 
-## 6. Branch cleanup limitation
+## 7. Branch cleanup limitation
 
 At the time of this register, the connected GitHub action set exposes branch listing/creation/ref update and file operations, but **does not expose a branch-delete/delete-ref operation**. Therefore:
 - duplicate PRs #361 and #367 were closed safely;
@@ -102,7 +115,7 @@ At the time of this register, the connected GitHub action set exposes branch lis
 - no branch is force-updated or deleted through an unsupported route;
 - branch deletion must be completed later through an authorized GitHub UI or a Git client after this register identifies exact safe candidates.
 
-## 7. Next audit sequence
+## 8. Next audit sequence
 
 1. Review every open PR's exact diff, base/head ancestry, and exact-head CI; classify KEEP / CONSOLIDATE / REBASE / HOLD / CLOSE.
 2. Compare every branch with `main`; identify merged branches and branches with unique commits. Prioritize branches with duplicate suffixes (`-v2`, `-v3`, `mainline`) and old audit branches.
