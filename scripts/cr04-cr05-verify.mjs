@@ -845,6 +845,26 @@ async function main() {
     const auditorMe = await req(base, 'GET', '/api/auth/me', { token: auditorToken });
     record('Auditor cookie resolves to correct identity', AUDITOR_EMAIL, auditorMe.json?.data?.email, auditorMe.status === 200 && auditorMe.json?.data?.email === AUDITOR_EMAIL);
 
+    // A legacy SC division user at RPC remains a borrower, not an owner-domain admin.
+    const scToken = { cookie: '' };
+    const scLogin = await req(base, 'POST', '/api/auth/login', { body: { email: SC_EMAIL, password: USER_PASS }, token: scToken });
+    const scMe = await req(base, 'GET', '/api/auth/me', { token: scToken });
+    const scAssets = await req(base, 'GET', '/api/assets', { token: scToken });
+    const scItMacbook = (scAssets.json?.data || []).find(asset => asset.asset_number === 'IT-HLT-2026-0002');
+    record('Legacy SC user at RPC retains employee access to IT loan-pool assets after owner-domain retirement',
+      'Karyawan / SC / OFF-RPC can view IT-HLT-2026-0002',
+      `login=${scLogin.status}; role=${scMe.json?.data?.role}; division=${scMe.json?.data?.division}; location=${scMe.json?.data?.office_location_id}; asset=${scItMacbook ? `${scItMacbook.owner_division}/${scItMacbook.status}/loanable=${scItMacbook.is_loanable}` : 'not visible'}`,
+      scLogin.status === 200
+        && scMe.status === 200
+        && scMe.json?.data?.role === 'Karyawan'
+        && String(scMe.json?.data?.division).toUpperCase() === 'SC'
+        && scMe.json?.data?.office_location_id === 'OFF-RPC'
+        && scAssets.status === 200
+        && Boolean(scItMacbook)
+        && scItMacbook.owner_division === 'IT'
+        && scItMacbook.status === 'available'
+        && scItMacbook.is_loanable === true);
+
     if (!adminToken.cookie) throw new Error('cannot continue without admin cookie session');
 
     const legacyContractCreateSc = await req(base, 'POST', '/api/contracts', {
