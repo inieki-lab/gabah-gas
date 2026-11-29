@@ -37,3 +37,8 @@ When a user has multiple allowed owner domains but their current employee divisi
 ### Existing regression reconciled
 
 The existing `contract-owner-filter-verify` still asserted the former full-master fetch and UI-side location filter. Updated it to assert the new server-authoritative effective-scope endpoint, explicit SC/PIBC exclusion, and fail-closed empty options. This removes the stale test expectation rather than weakening the new behavior. Commit: `2da9a288`.
+
+
+### Parent retirement regression updated for server-side owner filtering
+
+The SC/PIBC retirement regression now recognizes the stronger contract-owner implementation: inactive/legacy owner filtering is performed by `ContractDomainService.getCreateOptions()` and the scoped API, rather than being duplicated in the modal. The parent branch update is included in the next exact-head run. Commit: `d8f4f1b0` on parent PR #371.
