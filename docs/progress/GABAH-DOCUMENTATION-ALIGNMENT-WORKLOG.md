@@ -232,3 +232,15 @@ The next AI must read `docs/GABAH-DOCUMENTATION-CONTROL.md`, this worklog, curre
 - Updated README document map and Documentation Control to stop linking/advertising deleted snapshots and to define the rule against recreating competing “current state” reports.
 - No source code, database migrations, application data, or runtime behavior changed.
 - Verification: checked that each deletion target existed on the branch before deletion; link/reference scan and CI are still required before PR approval.
+
+
+## Pass 10 — Cross-check remaining Markdown inventory (29 November 2026)
+
+- Audited the 43 Markdown files remaining on the cleanup branch, including product, rules, architecture, RBAC, database, API, security, testing, operations, reports, and chronological worklogs.
+- Deleted two additional obsolete snapshot reports: `docs/GABAH-FIXES-AND-RECOMMENDATIONS.md` (29 September 2026, nine-primary-role assumptions and superseded loan findings) and `docs/reports/PHASE-1-RBAC-LOAN-REPAIR-REPORT.md` (initial failing test snapshot superseded by subsequent repair/CI evidence). Neither file is referenced by active product specifications or the README.
+- Reconciled ADR-006: removed the obsolete Bearer-only / persistent-`user_sessions` contract and Auditor-label-only read-only claim; documented the current HttpOnly browser cookie, non-browser Bearer compatibility, memory-only active sessions, Origin validation, and Dynamic RBAC policy boundary.
+- Reconciled ADR-007: PostgreSQL asset-number allocation is atomic via transaction/UPSERT; in-memory counter is limited to development file-store. Corporate numbering format remains pending approval.
+- Marked the October UAT verification appendix and November 23 browser-storage review as historical source/test snapshots, not current pass/fail status. Marked the 27 November completion tracker as a dated snapshot.
+- Cleaned the documentation authority table (removed duplicate WORKLOG row and classified CHANGELOG as chronological history). Added an explicit note that legacy `user_sessions` is schema-only and unused by runtime in the architecture diagram.
+- Preserved active project context, PRD, business rules, requirements, RBAC, implementation truth, current audit addendum, UAT plans, and chronological worklogs. No business policy, source code, migration, or application data changed.
+- Verification: exact-head CI #4048 passed on pre-cross-check head `2994d533`; the additional edits/deletions in this pass require a new exact-head CI run. Markdown-link scan remains not run.
