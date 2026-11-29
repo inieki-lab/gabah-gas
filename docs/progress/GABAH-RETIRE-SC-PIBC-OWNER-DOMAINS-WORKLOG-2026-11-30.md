@@ -46,3 +46,6 @@ The business model treats RPC/SC and PIBC as office/operational locations, not a
 
 
 - The stacked contract-owner UI PR moved inactive-owner filtering from the modal into the new server-side scoped options endpoint. Updated the legacy-retirement static regression to accept either the prior local filter or the stronger server-authoritative scope filter, while still requiring SC/PIBC exclusion. Commit: `4d0d5a15`.
+
+
+- A subsequent T2B-2 location regression also used inactive SC-owned category `MSN` for GA-owned test assets. Updated its four GA fixtures to active GA category `INV-P` so the test continues to isolate physical-location behavior rather than fail at category eligibility. Commit: `1f98fb0e`.
