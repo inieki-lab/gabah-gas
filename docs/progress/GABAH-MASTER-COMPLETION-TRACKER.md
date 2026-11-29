@@ -39,12 +39,14 @@
 | PR | Scope / dependency | Exact-head CI | Remaining gate |
 |---:|---|---|---|
 | #368 | Startup, RBAC session refresh, bounded module loading; independent | #46283765261 — SUCCESS 123/123 | Browser UAT; multi-replica revocation store remains future architecture |
-| #369 | Documentation alignment and governance | #46319803304 — SUCCESS 120/120 | Owner review; no application source changes |
+| #369 | Documentation alignment and governance | #46325141720 — SUCCESS 120/120 on head `449892c1` | This tracker refresh is a new docs commit and must pass its own exact-head CI |
 | #370 | Read-only persona frontend enforcement | #46321092327 — SUCCESS 120/120 | Persona browser UAT and parent-chain reconciliation |
-| #371 | Retire SC/PIBC as active owner domains; stacked on #347 | #46323279974 — SUCCESS 124/124 | Browser UAT; merge only after #347 |
-| #372 | Contract owner choices from union of effective scopes; stacked on #371 | #46323372362 — SUCCESS 125/125 | Browser UAT; merge only after #371/#347 |
+| #371 | Retire SC/PIBC as active owner domains; stacked on #347 | #46325228148 — SUCCESS 124/124 on head `213f106b` | Browser UAT; merge only after #347 |
+| #372 | Contract owner choices from union of effective scopes; stacked on #371 | #46325267305 — SUCCESS 125/125 on head `42f0665d` | Browser UAT; merge only after #371/#347 |
 | #373 | Legacy `user_sessions` aggregate-only inventory; independent | #46324656801 — SUCCESS 121/121 | Production inventory on isolated restored backup; owner-approved retirement decision |
 | #374 | RPC borrower → IT MacBook pool loan lifecycle; stacked on #338/#336 | #46324553499 — SUCCESS 121/121 | Browser UAT with RPC borrower and IT approver |
+
+**Current documentation refresh:** the preceding PR #369 head `449892c1` passed 120/120; this commit updates PR #371/#372 evidence and therefore requires a new exact-head CI run.
 
 **Evidence boundary:** CI PASS proves the exact tested commit and disposable CI environment only. It does not prove browser UAT, production data inventory, deployment readiness, or permission correctness for every real employee account.
 
