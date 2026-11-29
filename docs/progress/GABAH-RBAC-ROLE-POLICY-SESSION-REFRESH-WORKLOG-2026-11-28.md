@@ -122,3 +122,10 @@
 - Updated `docs/IMPLEMENTATION-TRUTH-REGISTER.md` to distinguish the 24 November historical source baseline from current main (`9bb7fbed`), record exact main CI #46212826749 (120/120), and list open integration gaps without claiming open-PR code is already in main.
 - The combined PR now contains the two reliability fixes plus their UAT and implementation-truth documentation. No database migration, user/role assignment, permission grant, or operational data was changed.
 - Latest branch head before this worklog update: `85aa5200ae36d4b01864d2a966a0267078117bd1`; exact-head CI was running. The worklog update itself will trigger a newer exact-head CI; only that newest run may be used as final evidence.
+
+## CI feedback — auth-restore regression matcher
+
+- Combined CI run #46260498247 passed the module timeout regression but failed at `test:effective-permission-ui` because the existing `if (me)` source assertion did not allow the new `sessionExpiredHandled.current = false` guard reset during valid session restoration.
+- Updated the test matcher to allow that explicit guard reset while still requiring generation increment, role-scoped state clearing, and identity assignment.
+- Test-only correction commit: `2b509e4dd35bb328f0692bd5fdcb67fd586283b8`.
+- Exact-head CI after this correction: pending; prior failed intermediate runs remain historical only.
