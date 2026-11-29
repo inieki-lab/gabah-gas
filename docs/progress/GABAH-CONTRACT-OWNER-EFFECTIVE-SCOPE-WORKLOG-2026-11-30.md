@@ -32,3 +32,8 @@ The contract form loaded the entire Division master and then reduced non-admin u
 ## Additional safety boundary
 
 When a user has multiple allowed owner domains but their current employee division is not one of those owners, the form now leaves the selection blank and requires an explicit choice. A single allowed owner may be preselected; multiple scopes are never silently collapsed to the first owner. The UI regression checks this behavior. Commit: `923622ed`.
+
+
+### Existing regression reconciled
+
+The existing `contract-owner-filter-verify` still asserted the former full-master fetch and UI-side location filter. Updated it to assert the new server-authoritative effective-scope endpoint, explicit SC/PIBC exclusion, and fail-closed empty options. This removes the stale test expectation rather than weakening the new behavior. Commit: `2da9a288`.
