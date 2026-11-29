@@ -114,3 +114,11 @@
 - Updated the regression matcher to allow the explicit session-expiry guard reset before the existing role-scoped state reset. No application behavior was changed by this correction.
 - Fix commit: `37ff10c157217ec92681b60cf715a2b0a72b9c86`.
 - Exact-head CI for this correction: RUNNING at the time of this update; do not treat the previous CI #4028 as evidence for this new head.
+
+## Documentation cross-check — 29 November 2026
+
+- Updated `docs/testing/UAT.md` with the current main SHA/CI evidence, browser-UAT release gates, and explicit scenarios for role-policy session invalidation and stalled module-status retry.
+- Corrected the previous stale read-only status: PR #301 is already merged (merge commit `18f068b`); generic `security.read_only` is present in current main. Issue #289 remains open for full acceptance/UAT closure, not because the feature is absent from main.
+- Updated `docs/IMPLEMENTATION-TRUTH-REGISTER.md` to distinguish the 24 November historical source baseline from current main (`9bb7fbed`), record exact main CI #46212826749 (120/120), and list open integration gaps without claiming open-PR code is already in main.
+- The combined PR now contains the two reliability fixes plus their UAT and implementation-truth documentation. No database migration, user/role assignment, permission grant, or operational data was changed.
+- Latest branch head before this worklog update: `85aa5200ae36d4b01864d2a966a0267078117bd1`; exact-head CI was running. The worklog update itself will trigger a newer exact-head CI; only that newest run may be used as final evidence.
