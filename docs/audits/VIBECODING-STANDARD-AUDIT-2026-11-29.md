@@ -117,6 +117,7 @@ Setelah pemetaan awal, dokumen aktif berikut diselaraskan secara selektif berdas
 
 - `PRD.md`: akses Administration Control Panel mengikuti assignment Superadmin efektif, bukan label profil utama semata.
 - `docs/architecture/RBAC.md` dan `docs/architecture/ARCHITECTURE.md`: marker `security.read_only` berlaku sebagai kebijakan read-only generik; identitas Auditor/global-observer tetap terpisah; angka endpoint historis dan label numbering canonical yang belum disahkan dihapus/dikualifikasi.
+- `docs/architecture/MODULE-LIFECYCLE.md`: proposal lama diganti dengan dokumentasi implementasi main (migration 042, registry/API/guard/UI, audit append-only), batas cache multi-instance, dan bug timeout `getModules()` yang masih menunggu PR #368.
 - `docs/architecture/DECISIONS.md`: ADR-006 dikoreksi agar tidak lagi menyebut Bearer-only atau tabel `user_sessions` sebagai kontrak aktif; ADR-007 membedakan reservasi sequence PostgreSQL dari standar nomor korporat yang masih menunggu persetujuan.
 - `docs/product/BUSINESS-RULES.md`: BR-06 menegaskan owner kontrak berasal dari master aktif; RPC/SC dan PIBC bukan owner baru, sedangkan histori lama dipertahankan.
 - `docs/testing/UAT.md` dan `docs/testing/MASTER-TEST-STRATEGY.md`: skenario kontrak, kategori tiket IT/GA/ME, assignment Superadmin, dan generic read-only direkonsiliasi; UAT browser tetap NOT RUN.
