@@ -157,6 +157,7 @@ Content-Type: application/json
 ---
 
 ### 2.9b Contract Management API (Domain Tersendiri)
+- `GET /api/contracts/create-options` — owner domain aktif yang dapat dipilih berdasarkan permission `contracts.create` dan union effective division scopes; Superadmin seluruh owner aktif; SC/PIBC legacy dikecualikan
 - `GET /api/contracts` — daftar kontrak ter-scope (divisi pemilik/PIC; Admin & Auditor seluruh; `restricted` difilter)
 - `GET /api/contracts/:id`, `POST /api/contracts`, `PATCH /api/contracts/:id`
 - `POST /api/contracts/:id/documents` (append-only), `POST /api/contracts/:id/milestones`
