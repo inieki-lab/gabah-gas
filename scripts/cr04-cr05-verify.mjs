@@ -798,6 +798,110 @@ async function main() {
     const auditorMe = await req(base, 'GET', '/api/auth/me', { token: auditorToken });
     record('Auditor cookie resolves to correct identity', AUDITOR_EMAIL, auditorMe.json?.data?.email, auditorMe.status === 200 && auditorMe.json?.data?.email === AUDITOR_EMAIL);
 
+    // Reproduce the reported RPC warehouse borrower -> IT MacBook pool flow.
+    const scToken = { cookie: '' };
+    const scLogin = await req(base, 'POST', '/api/auth/login', { body: { email: SC_EMAIL, password: USER_PASS }, token: scToken });
+    const scMe = await req(base, 'GET', '/api/auth/me', { token: scToken });
+    record('RPC warehouse borrower resolves to Karyawan / SC / OFF-RPC',
+      '200 + Karyawan + SC + OFF-RPC',
+      `HTTP ${scLogin.status}; role=${scMe.json?.data?.role}; division=${scMe.json?.data?.division}; location=${scMe.json?.data?.office_location_id}`,
+      scLogin.status === 200
+        && scMe.status === 200
+        && scMe.json?.data?.role === 'Karyawan'
+        && String(scMe.json?.data?.division).toUpperCase() === 'SC'
+        && scMe.json?.data?.office_location_id === 'OFF-RPC');
+
+    const scVisibleAssets = await req(base, 'GET', '/api/assets', { token: scToken });
+    const rpcItPoolAsset = (scVisibleAssets.json?.data || []).find(asset =>
+      asset.asset_number === 'IT-HLT-2026-0002');
+    const adminSeedLoans = await req(base, 'GET', '/api/loans', { token: adminToken });
+    const returnedMacbookLoan = (adminSeedLoans.json?.data || []).find(loan =>
+      loan.loan_number === 'LOAN-2026-0001');
+    record('RPC borrower can see the available IT MacBook Air M2 pool asset',
+      'IT-HLT-2026-0002; owner IT; available; loanable',
+      rpcItPoolAsset
+        ? `owner=${rpcItPoolAsset.owner_division}; status=${rpcItPoolAsset.status}; loanable=${rpcItPoolAsset.is_loanable}`
+        : 'asset not visible in /api/assets',
+      scVisibleAssets.status === 200
+        && Boolean(rpcItPoolAsset)
+        && rpcItPoolAsset.owner_division === 'IT'
+        && rpcItPoolAsset.status === 'available'
+        && rpcItPoolAsset.is_loanable === true);
+    record('Historical MacBook loan is returned and must not block a new request',
+      'LOAN-2026-0001 status=returned',
+      returnedMacbookLoan?.status || 'seed loan missing',
+      adminSeedLoans.status === 200 && returnedMacbookLoan?.status === 'returned');
+
+    const loanDate = (daysAhead: number) => new Date(Date.now() + daysAhead * 86400000).toISOString().slice(0, 10);
+    let rpcFirstLoan: any = null;
+    if (rpcItPoolAsset && scLogin.status === 200) {
+      const firstRequest = await req(base, 'POST', '/api/loans', {
+        token: scToken,
+        body: {
+          asset_id: rpcItPoolAsset.id,
+          purpose: 'Uji integrasi RPC warehouse meminjam MacBook IT',
+          start_date: loanDate(3),
+          due_date: loanDate(5),
+          borrower_phone: scMe.json?.data?.phone || '081288776655',
+        },
+      });
+      rpcFirstLoan = firstRequest.json?.data || null;
+      record('RPC warehouse can request IT-owned MacBook after returned historical loan',
+        '201 + pending_approval + borrower SC + owner IT',
+        `HTTP ${firstRequest.status}; status=${rpcFirstLoan?.status}; borrower=${rpcFirstLoan?.borrower_id}; owner=${rpcFirstLoan?.owner_division}; message=${firstRequest.json?.message || ''}`,
+        firstRequest.status === 201
+          && rpcFirstLoan?.status === 'pending_approval'
+          && rpcFirstLoan?.borrower_id === scMe.json?.data?.id
+          && rpcFirstLoan?.owner_division === 'IT');
+      if (firstRequest.status === 201 && rpcFirstLoan?.id) {
+        const approveFirst = await req(base, 'POST', `/api/loans/${rpcFirstLoan.id}/approve`, {
+          token: itToken,
+          body: { notes: 'CI approval: RPC borrower / IT pool regression' },
+        });
+        record('IT owner division can approve the RPC borrower loan',
+          '200 + approved',
+          `HTTP ${approveFirst.status}; status=${approveFirst.json?.data?.status}`,
+          approveFirst.status === 200 && approveFirst.json?.data?.status === 'approved');
+
+        const scAssetsAfterApproval = await req(base, 'GET', '/api/assets', { token: scToken });
+        const reservedMacbook = (scAssetsAfterApproval.json?.data || []).find(asset =>
+          asset.asset_number === 'IT-HLT-2026-0002');
+        record('Approved IT MacBook becomes a visible reserved pool asset',
+          'status=reserved', reservedMacbook?.status || 'asset not visible',
+          scAssetsAfterApproval.status === 200 && reservedMacbook?.status === 'reserved');
+
+        const nonOverlapRequest = await req(base, 'POST', '/api/loans', {
+          token: scToken,
+          body: {
+            asset_id: rpcItPoolAsset.id,
+            purpose: 'Uji jadwal kedua non-overlap pada aset reserved',
+            start_date: loanDate(6),
+            due_date: loanDate(8),
+            borrower_phone: scMe.json?.data?.phone || '081288776655',
+          },
+        });
+        record('RPC borrower can request the reserved IT MacBook for a non-overlapping period',
+          '201 + pending_approval',
+          `HTTP ${nonOverlapRequest.status}; status=${nonOverlapRequest.json?.data?.status}; message=${nonOverlapRequest.json?.message || ''}`,
+          nonOverlapRequest.status === 201 && nonOverlapRequest.json?.data?.status === 'pending_approval');
+
+        const overlapRequest = await req(base, 'POST', '/api/loans', {
+          token: scToken,
+          body: {
+            asset_id: rpcItPoolAsset.id,
+            purpose: 'Uji jadwal bentrok harus ditolak',
+            start_date: loanDate(4),
+            due_date: loanDate(6),
+            borrower_phone: scMe.json?.data?.phone || '081288776655',
+          },
+        });
+        record('RPC borrower overlapping IT MacBook request is rejected',
+          '409 conflict',
+          `HTTP ${overlapRequest.status}; message=${overlapRequest.json?.message || ''}`,
+          overlapRequest.status === 409);
+      }
+    }
+
     if (!adminToken.cookie) throw new Error('cannot continue without admin cookie session');
 
     // ---------- Asset creation options: live permission + owner-scope parity ----------
