@@ -107,3 +107,10 @@
 - API client now emits a `gabah:session-expired` event for authenticated endpoint 401 responses, excluding login and `/api/auth/me` bootstrap.
 - App listens globally, clears the user/data/loading state, and returns to login. A ref guard prevents multiple simultaneous 401s from duplicating the transition; successful login/role switch resets the guard.
 - Regression checks cover the global event, excluded bootstrap/login endpoints, listener, and idempotency.
+
+## CI feedback — login assertion must include session-expiry guard reset
+
+- The latest PR-head CI run before this correction failed at `test:effective-permission-ui`. The source had correctly added `sessionExpiredHandled.current = false` at successful login, but the older regression matcher still expected `dataRefreshGeneration.current += 1` to be the first statement in `onLoginSuccess`.
+- Updated the regression matcher to allow the explicit session-expiry guard reset before the existing role-scoped state reset. No application behavior was changed by this correction.
+- Fix commit: `37ff10c157217ec92681b60cf715a2b0a72b9c86`.
+- Exact-head CI for this correction: RUNNING at the time of this update; do not treat the previous CI #4028 as evidence for this new head.
