@@ -1,0 +1,29 @@
+# GABAH — Contract Owner Choices Follow Effective RBAC Scopes
+
+- Date: 30 November 2026
+- Related issue: #296
+- Base: `fix/retire-sc-pibc-owner-domains`
+- Branch: `fix/contract-owner-options-effective-scopes`
+- Status: implementation and regression committed; exact-head CI pending; browser UAT pending.
+
+## Confirmed issue
+
+The contract form loaded the entire Division master and then reduced non-admin users to `currentUser.division`. The backend already enforced effective Dynamic RBAC division scopes, so a user legitimately assigned more than one `contracts` owner scope could create a contract through a direct API call but could not select the other authorized owner in the UI.
+
+## Changes
+
+- Add `GET /api/contracts/create-options`, protected by `contracts.create`.
+- Resolve owner choices server-side: Superadmin receives every active owner domain; other users receive only active divisions for which `hasRbacScope(user, 'division', code, 'contracts')` is true in PostgreSQL.
+- Keep file-store compatibility fail-closed to the actor's own division.
+- Exclude inactive owners and legacy SC/PIBC location codes.
+- Update the contract form to use the scoped endpoint and permit selecting among multiple authorized owner domains.
+- Do not infer owner from office location. If the user's current division is not among their allowed scopes and multiple choices exist, require an explicit selection rather than silently choosing the first.
+- Add static regression plus PostgreSQL integration for Superadmin options, denied Karyawan access, and a custom Karyawan role with both IT and GA contract scopes.
+
+## Validation
+
+- Exact-head CI pending.
+- PostgreSQL integration must prove multi-scope options return exactly GA and IT for the fixture, with no other owner codes.
+- Browser UAT pending for IT-only, GA-only, multi-scope, Superadmin, and no-scope accounts.
+- Existing contract create service scope checks remain authoritative; direct API writes outside scope must still fail.
+- No contract records, owner assignments, or production data changed.
