@@ -26,7 +26,7 @@ assert.match(app, /const recoverDataRequestFailure = \(error: any\) => \{\s*if \
 assert.match(app, /const handleSessionExpired = \(\) => \{[\s\S]*setCurrentUser\(null\)[\s\S]*setViewMode\('login'\)/);
 assert.match(app, /const \[allUsers, setAllUsers\] = useState<UserProfile\[]>\(\[\]\)/);
 assert.match(app, /dataRefreshGeneration\.current \+= 1;\s*clearRoleScopedData\(\);\s*setCurrentUser\(targetUser\)/);
-assert.match(app, /onLoginSuccess=\{\(u\) => \{\s*dataRefreshGeneration\.current \+= 1;\s*clearRoleScopedData\(\);\s*setCurrentUser\(u\)/);
+assert.match(app, /onLoginSuccess=\{\(u\) => \{\s*(?:sessionExpiredHandled\.current = false;\s*)?dataRefreshGeneration\.current \+= 1;\s*clearRoleScopedData\(\);\s*setCurrentUser\(u\)/);
 assert.match(app, /if \(me\) \{\s*dataRefreshGeneration\.current \+= 1;\s*clearRoleScopedData\(\);\s*setCurrentUser\(me\)/);
 assert.ok(app.includes('setActiveModuleKeys(null)'));
 assert.ok(app.includes('setModuleStatusLoadFailed(false)'));
