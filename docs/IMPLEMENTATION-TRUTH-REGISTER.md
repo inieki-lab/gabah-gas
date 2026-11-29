@@ -79,8 +79,8 @@ This register separates owner-approved intent from behavior actually visible in 
 | Area | Current `main` status | Current evidence / follow-up |
 |---|---|---|
 | Generic Dynamic RBAC read-only | IMPLEMENTED in code | PR #301 merged (`18f068b`); explicit `security.read_only` marker suppresses write permissions while retaining scoped read permissions. Issue #289 remains open for full acceptance criteria and browser UAT. |
-| Module status request timeout | NOT IMPLEMENTED in `main` | Current `src/services/gabahApi.ts:getModules()` has no timeout; “Memuat status modul…” can still persist if the request hangs. Timeout work is included in combined PR #362; exact-head CI is pending and browser UAT is not run. |
-| Role permission/scope change session invalidation | NOT IMPLEMENTED in `main` | Current role permission/scope routes refresh policy but do not revoke all affected users' stale sessions. Combined PR #362 adds change-sensitive, process-local invalidation and global 401 handling; exact-head CI is pending. Sessions are memory-only per process, so this does not provide distributed revocation across horizontally scaled app replicas; a shared revocation/session store would be required before scaling. |
+| Module status request timeout | NOT IMPLEMENTED in `main` | Current `src/services/gabahApi.ts:getModules()` has no timeout; “Memuat status modul…” can still persist if the request hangs. Timeout work is included in combined PR #367; exact-head CI is pending and browser UAT is not run. |
+| Role permission/scope change session invalidation | NOT IMPLEMENTED in `main` | Current role permission/scope routes refresh policy but do not revoke all affected users' stale sessions. Combined PR #367 adds change-sensitive, process-local invalidation and global 401 handling; exact-head CI is pending. Sessions are memory-only per process, so this does not provide distributed revocation across horizontally scaled app replicas; a shared revocation/session store would be required before scaling. |
 | Multi-role owner-scope union | NOT IMPLEMENTED in `main` | Current resolver still aggregates `division_except` scopes across policies; PR #365 adds per-role union semantics and has exact-head CI PASS #46166326847. Browser UAT pending. |
 | Ticket category filter by effective function | NOT IMPLEMENTED in `main` | PR #363 changes UI category choices to follow effective function + already-scoped ticket data; exact-head CI PASS #46130153397. Browser UAT pending. |
 | GA Software & SaaS menu | NOT IMPLEMENTED in `main` | Default GA role still receives `licenses.read` until additive migration 050 is integrated. PR #364 exact-head CI PASS #46131411374; browser UAT pending. |
@@ -91,7 +91,7 @@ This register separates owner-approved intent from behavior actually visible in 
 
 ### Required next verification
 
-1. Run browser UAT for the combined PR #362: affected role users must be logged out only after a real policy change; no-op saves must not log users out; stalled module registry requests must show a retry state after 12 seconds.
+1. Run browser UAT for the combined PR #367: affected role users must be logged out only after a real policy change; no-op saves must not log users out; stalled module registry requests must show a retry state after 12 seconds.
 2. Complete the role × menu × module × location UAT matrix with Admin GABAH/Superadmin, Karyawan, IT, GA, Auditor, Humas, Sekretariat Direksi, and ME personas, including direct URL and API negative tests.
 3. Complete UAT for PRs #358, #363, #364, #365 and loan PRs #336/#338 after integration; CI on a PR branch is not evidence that the change is in `main`.
 4. Close issue #291 only after SC/PIBC are excluded from new owner choices and contract creation while historical records remain readable; use a backed-up rehearsal database.
