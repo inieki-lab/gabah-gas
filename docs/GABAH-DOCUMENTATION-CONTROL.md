@@ -3,7 +3,7 @@
 **Purpose:** Shared operating context for every developer and AI agent working on this repository.
 **Applies to:** Dyad, ChatGPT, Codex, Gemini, and human contributors.
 **Status:** Active documentation governance; it does not certify that every feature is complete or production-ready.
-**Last reviewed:** 29 November 2026
+**Last reviewed:** 30 November 2026
 
 > Start here before changing code or documentation. This file defines how repository documents relate to one another; it does not replace product requirements, business decisions, source code, migrations, or test evidence.
 
@@ -155,3 +155,11 @@ If work continues in another AI session, the next agent must start with this gui
 - Obsolete top-level audit/architecture snapshot reports that described superseded role, authentication, persistence, or implementation baselines have been removed from the active repository tree.
 - Chronological WORKLOG files remain as historical traceability records. They are not current specifications and must never override the active project context, implementation truth register, requirements, business rules, or executable source.
 - Do not recreate standalone “current state” or “final audit” reports as competing sources of truth. Update the relevant active document and append dated evidence to the appropriate WORKLOG instead.
+
+
+## 30 November 2026 handoff delta
+
+- Current GitHub queue: 48 open PRs (27 target `main`, 21 target feature branches); branch count last enumerated 29 November (392), not refreshed today.
+- The current exact-head CI and dependency evidence is maintained in [GABAH-MASTER-COMPLETION-TRACKER](progress/GABAH-MASTER-COMPLETION-TRACKER.md) and [BRANCH-AND-PR-CLEANUP-REGISTER](ops/BRANCH-AND-PR-CLEANUP-REGISTER-2026-11-29.md).
+- PRs #371–#374 add owner-domain retirement, effective-scope contract owner options, safe legacy-session inventory, and RPC borrower/IT pool loan integration coverage. Their CI passes do not replace browser UAT or production backup/restore review.
+- No PR was merged and no production data was changed during this handoff. Do not describe GABAH as production-ready until dependency chains, browser UAT, production data review, and owner approval are complete.
