@@ -112,7 +112,8 @@ export function normalizeCategoryMaster(list: unknown): AssetTaxonomyItem[] {
       is_active: raw.is_active !== false,
     });
   }
-  return out.length > 0 ? out : CANONICAL_TAXONOMY.map(c => ({ ...c, is_active: true }));
+  // An explicit empty array is an intentional empty master; bootstrap fallback applies only to missing/non-array legacy state above.
+  return out;
 }
 
 export const CANONICAL_TAXONOMY: AssetTaxonomyItem[] = [
