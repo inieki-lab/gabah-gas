@@ -13,7 +13,7 @@ const methodEnd = contracts.indexOf('listContracts(user: ServerUser)', methodSta
 assert.ok(methodStart >= 0 && methodEnd > methodStart, 'contract create-options service must exist');
 const method = contracts.slice(methodStart, methodEnd);
 assert.match(method, /canCreateContract\(actor\)/, 'create options require contracts.create');
-assert.match(method, /division\\.is_active === false/, 'inactive owner domains must be excluded');
+assert.match(method, /division\.is_active === false/, 'inactive owner domains must be excluded');
 assert.match(method, /code === 'SC' \|\| code === 'PIBC'/, 'legacy location codes must be excluded');
 assert.match(method, /isSuperadminActor\(actor\)/, 'Superadmin may select all active owner domains');
 assert.match(method, /hasRbacScope\(String\(actor\.id\), 'division', code, 'contracts'\)/,
