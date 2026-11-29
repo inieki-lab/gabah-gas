@@ -1,3 +1,9 @@
+## [2026-11-30] — Retire SC/PIBC as active owner domains
+
+- Keep historical SC/RPC and PIBC division/category rows but mark them inactive; keep office-location records separate and active.
+- Prevent old persisted snapshots from reactivating legacy owner codes and reject new contracts/divisions under SC/PIBC.
+- Add migration 051 and PostgreSQL/API regression coverage; existing assets/contracts/users are not rewritten.
+
 ## [2026-11-25] — Preserve loan request form on API failure and forward borrower contact
 - Keep the loan request modal open until the parent receives a successful API response; validation, network, or persistence errors no longer discard the user's form context.
 - Disable repeated submission while the asynchronous request is pending to prevent duplicate requests.
