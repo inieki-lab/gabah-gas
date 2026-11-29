@@ -425,15 +425,19 @@ export class GabahDomainService {
       throw Object.assign(new Error('User penerima tidak ditemukan atau akun sudah nonaktif.'), { statusCode: 404 });
     }
 
-    // 1. Resolve taxonomy strictly from server master.
-    // T2B-3: master kategori (`db.categories`, hasil CRUD Admin GABAH) adalah
-    // satu-satunya sumber kebenaran — kode/name kategori kustom, edit nama,
-    // dan status aktif/nonaktif semuanya berlaku di sini. CANONICAL_TAXONOMY
-    // tetap menjadi fallback bila master kosong.
+    // 1. Resolve taxonomy strictly from the authoritative category master.
+    // The bootstrap seed is initialized in server/db.ts. If an administrator
+    // intentionally empties the master, do not resurrect canonical/demo rows
+    // for direct API callers: new assets must fail closed until a category is
+    // explicitly created in Administration.
     const rawCategory = payload.category_name_or_code || payload.category_code || payload.category_name || '';
-    const categoryCatalog = (Array.isArray(db.categories) && db.categories.length > 0)
-      ? db.categories
-      : CANONICAL_TAXONOMY;
+    const categoryCatalog = Array.isArray(db.categories) ? db.categories : [];
+    if (categoryCatalog.length === 0) {
+      throw Object.assign(
+        new Error('Master kategori aset masih kosong. Tambahkan kategori aktif melalui Administrasi sebelum membuat aset baru.'),
+        { statusCode: 409 },
+      );
+    }
     let taxonomy = resolveTaxonomyByHumanName(rawCategory, payload.owner_division, categoryCatalog);
     // Kategori nonaktif ditolak sebagai pilihan BARU (400); input kosong tidak
     // ditolak (resolusi default) — lihat fallback aktif di bawah.
