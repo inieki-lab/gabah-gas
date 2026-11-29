@@ -92,3 +92,5 @@ The portal treated every failed collection request as a successful empty list (`
 - Updated the assertion to verify the current `Promise.allSettled` collection loader and that any 401 is detected and propagated before collection state is committed.
 - Fix commit: `f8dfe35db8bda30d1c4ada9ad2b6791bfcce0547`.
 - A new exact-head CI run is required; previous run is failed and cannot validate this correction.
+
+- Follow-up review found one additional stale assertion for the deleted `recoverDataRequestFailure` helper in the same test file; removed it in `964d5397bfb19733016cda7122b8b6b154b4c34f` before treating the regression as corrected.
