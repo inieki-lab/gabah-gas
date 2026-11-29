@@ -47,3 +47,8 @@ The SC/PIBC retirement regression now recognizes the stronger contract-owner imp
 ### Parent owner-retirement base reconciliation
 
 Parent PR #371 now reuses the already-existing migration 106 (which correctly updates `asset_categories` through `owner_division_id`) and removes the duplicate migration 051. The parent also updated T2B-1/T2B-2 fixtures to use active GA category `INV-P` instead of retired SC category `MSN`. Parent exact-head CI run #4174 is pending; the next child run will validate against that updated base.
+
+
+### Product/API documentation aligned
+
+Added `GET /api/contracts/create-options` to API Design and specified that contract owner choices use the union of active effective `contracts` division scopes, not only `currentUser.division`, in the Contract Management requirements. Commit references: API Design `8ad86166`; requirements `dd87a65a`.
