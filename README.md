@@ -120,6 +120,10 @@ Server Linux menggunakan Docker Compose yang sama. Jalankan `chmod +x deploy.sh 
 
 ---
 
+## 🎯 Arah Produk & Prioritas Penyelesaian
+
+**Mulai dari [GABAH Product Charter](./docs/GABAH-PRODUCT-CHARTER.md).** Dokumen ini adalah satu-satunya peta arah produk dan urutan delivery: stabilisasi identitas/RBAC → navigasi/dashboard → workflow inti → integritas data/administrasi → kesiapan produksi. GABAH adalah aplikasi yang sudah ada dan harus diselesaikan, bukan dibangun ulang. Status fitur tetap harus dibuktikan melalui kode, migrasi, CI exact-head, dan UAT per persona.
+
 ## 📚 Dokumentasi Utama & Peta Acuan
 
 Mulai dari [Documentation Authority & AI Handoff Guide](./docs/GABAH-DOCUMENTATION-CONTROL.md). Dokumentasi GABAH dikelola sebagai spesifikasi hidup. Tidak ada satu file yang sendirian menjadi sumber kebenaran untuk seluruh aspek: keputusan bisnis, implementasi, dan bukti tes memiliki fungsi serta otoritas berbeda. **Jangan menganggap semua dokumen otomatis sinkron**; status implementasi harus dibuktikan dari kode, migrasi, dan pengujian pada commit yang disebutkan.
