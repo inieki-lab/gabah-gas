@@ -236,6 +236,23 @@ async function main() {
     mig.on('error', e => console.error('[pg ledger async error]', e.message));
     await mig.connect();
 
+    // ---------- Legacy location codes are retired as owners, not deleted ----------
+    const legacyDivisionRows = await mig.query(
+      "SELECT code, is_active FROM divisions WHERE UPPER(BTRIM(code)) IN ('SC', 'PIBC') ORDER BY code",
+    );
+    const legacyCategoryRows = await mig.query(
+      "SELECT category.code, owner_division.code AS owner_division, category.is_active FROM asset_categories AS category JOIN divisions AS owner_division ON owner_division.id = category.owner_division_id WHERE UPPER(BTRIM(owner_division.code)) IN ('SC', 'PIBC') ORDER BY category.code",
+    );
+    record(
+      'PostgreSQL migration retires SC/PIBC owner and category choices without deleting master rows',
+      '2 inactive division rows + retained inactive legacy category rows',
+      `divisions=${legacyDivisionRows.rows.map(row => row.code + ':' + row.is_active).join(',')}; categories=${legacyCategoryRows.rows.length}`,
+      legacyDivisionRows.rows.length === 2
+        && legacyDivisionRows.rows.every(row => row.is_active === false)
+        && legacyCategoryRows.rows.length >= 2
+        && legacyCategoryRows.rows.every(row => row.is_active === false),
+    );
+
     // ---------- Last active Superadmin guard: cross-connection race regression ----------
     // The test database is isolated for this run. Snapshot and restore every
     // existing Superadmin assignment so the fixture never leaks into later tests.
@@ -774,6 +791,36 @@ async function main() {
     const adminMe = await req(base, 'GET', '/api/auth/me', { token: adminToken });
     record('admin cookie restores a valid session', '200 + identity', 'HTTP ' + adminMe.status, adminMe.status === 200 && Boolean(adminMe.json?.data?.id));
 
+    const legacyDivisionList = await req(base, 'GET', '/api/master/divisions', { token: adminToken });
+    const legacyDivisionState = (legacyDivisionList.json?.data || [])
+      .filter(row => ['SC', 'PIBC'].includes(String(row.code || '').toUpperCase()));
+    record('Superadmin sees SC/PIBC retained as inactive historical owner rows',
+      'SC=false and PIBC=false',
+      legacyDivisionState.map(row => row.code + '=' + row.is_active).join(','),
+      legacyDivisionList.status === 200 && legacyDivisionState.length === 2
+        && legacyDivisionState.every(row => row.is_active === false));
+
+    const recreateLegacyDivision = await req(base, 'POST', '/api/master/divisions', {
+      token: adminToken, body: { code: 'SC', name: 'RPC must remain a location' },
+    });
+    const deleteLegacyDivision = await req(base, 'DELETE', '/api/master/divisions/PIBC', { token: adminToken });
+    record('Division API cannot recreate or delete legacy SC/PIBC owner rows',
+      '409 + 409',
+      recreateLegacyDivision.status + ' + ' + deleteLegacyDivision.status,
+      recreateLegacyDivision.status === 409 && deleteLegacyDivision.status === 409);
+
+    const legacyAssetList = await req(base, 'GET', '/api/assets', { token: adminToken });
+    const legacyContractList = await req(base, 'GET', '/api/contracts', { token: adminToken });
+    const legacyAssetRecords = (legacyAssetList.json?.data || [])
+      .filter(row => ['SC', 'PIBC'].includes(String(row.owner_division || '').toUpperCase()));
+    const legacyContractRecords = (legacyContractList.json?.data || [])
+      .filter(row => ['SC', 'PIBC'].includes(String(row.owner_division || '').toUpperCase()));
+    record('Historical SC/PIBC assets and contracts remain readable to Superadmin',
+      'legacy owner rows remain visible',
+      'assets=' + legacyAssetRecords.length + '; contracts=' + legacyContractRecords.length,
+      legacyAssetList.status === 200 && legacyContractList.status === 200
+        && legacyAssetRecords.length > 0 && legacyContractRecords.length >= 2);
+
     const itToken = { cookie: '' };
     const itLogin = await req(base, 'POST', '/api/auth/login', { body: { email: IT_EMAIL, password: USER_PASS }, token: itToken });
     record('login IT uses HttpOnly cookie, not JSON token', '200 + cookie', 'HTTP ' + itLogin.status, itLogin.status === 200 && /gabah_session=/.test(itLogin.setCookie) && /HttpOnly/i.test(itLogin.setCookie) && /SameSite=/i.test(itLogin.setCookie) && !itLogin.json?.data?.token);
@@ -798,7 +845,40 @@ async function main() {
     const auditorMe = await req(base, 'GET', '/api/auth/me', { token: auditorToken });
     record('Auditor cookie resolves to correct identity', AUDITOR_EMAIL, auditorMe.json?.data?.email, auditorMe.status === 200 && auditorMe.json?.data?.email === AUDITOR_EMAIL);
 
+    // A legacy SC division user at RPC remains a borrower, not an owner-domain admin.
+    const scToken = { cookie: '' };
+    const scLogin = await req(base, 'POST', '/api/auth/login', { body: { email: SC_EMAIL, password: USER_PASS }, token: scToken });
+    const scMe = await req(base, 'GET', '/api/auth/me', { token: scToken });
+    const scAssets = await req(base, 'GET', '/api/assets', { token: scToken });
+    const scItMacbook = (scAssets.json?.data || []).find(asset => asset.asset_number === 'IT-HLT-2026-0002');
+    record('Legacy SC user at RPC retains employee access to IT loan-pool assets after owner-domain retirement',
+      'Karyawan / SC / OFF-RPC can view IT-HLT-2026-0002',
+      `login=${scLogin.status}; role=${scMe.json?.data?.role}; division=${scMe.json?.data?.division}; location=${scMe.json?.data?.office_location_id}; asset=${scItMacbook ? `${scItMacbook.owner_division}/${scItMacbook.status}/loanable=${scItMacbook.is_loanable}` : 'not visible'}`,
+      scLogin.status === 200
+        && scMe.status === 200
+        && scMe.json?.data?.role === 'Karyawan'
+        && String(scMe.json?.data?.division).toUpperCase() === 'SC'
+        && scMe.json?.data?.office_location_id === 'OFF-RPC'
+        && scAssets.status === 200
+        && Boolean(scItMacbook)
+        && scItMacbook.owner_division === 'IT'
+        && scItMacbook.status === 'available'
+        && scItMacbook.is_loanable === true);
+
     if (!adminToken.cookie) throw new Error('cannot continue without admin cookie session');
+
+    const legacyContractCreateSc = await req(base, 'POST', '/api/contracts', {
+      token: adminToken,
+      body: { title: 'CI reject new SC owner contract', contract_type: 'Supplier', vendor_name: 'CI test vendor', owner_division: 'SC', pic_user_id: String(itMe.json?.data?.id || ''), start_date: isoInDays(0), end_date: isoInDays(7) },
+    });
+    const legacyContractCreatePibc = await req(base, 'POST', '/api/contracts', {
+      token: adminToken,
+      body: { title: 'CI reject new PIBC owner contract', contract_type: 'Supplier', vendor_name: 'CI test vendor', owner_division: 'PIBC', pic_user_id: String(itMe.json?.data?.id || ''), start_date: isoInDays(0), end_date: isoInDays(7) },
+    });
+    record('Direct contract API rejects SC/PIBC as new owners while historical contracts remain readable',
+      '409 + 409',
+      legacyContractCreateSc.status + ' + ' + legacyContractCreatePibc.status,
+      legacyContractCreateSc.status === 409 && legacyContractCreatePibc.status === 409);
 
     // ---------- Asset creation options: live permission + owner-scope parity ----------
     const adminCreateOptions = await req(base, 'GET', '/api/assets/create-options', { token: adminToken });

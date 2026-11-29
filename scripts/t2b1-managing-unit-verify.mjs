@@ -113,14 +113,14 @@ async function main() {
     // A1: owner GA, lokasi fisik PIBC, dan unit pengelola tetap atribut terpisah
     const a1 = await req(s1.base, 'POST', '/api/assets', {
       token: admin,
-      body: { category_name_or_code: 'MSN', owner_division: 'GA', name: 'Aset Uji T2B-1 (explicit)', location: 'PIBC', managing_unit_id: 'UNIT-GA-SARPRAS' },
+      body: { category_name_or_code: 'INV-P', owner_division: 'GA', name: 'Aset Uji T2B-1 (explicit)', location: 'PIBC', managing_unit_id: 'UNIT-GA-SARPRAS' },
     });
     const created1 = a1.json?.data;
     rec('A1: create asset dengan managing_unit_id eksplisit', '201 + owner GA + UNIT-GA-SARPRAS',
       `${a1.status} + ${created1?.managing_unit_id}`, a1.status === 201 && created1?.managing_unit_id === 'UNIT-GA-SARPRAS' && created1?.owner_division === 'GA');
 
-    const legacyScCreate = await req(s1.base, 'POST', '/api/assets', { token: admin, body: { category_name_or_code: 'MSN', owner_division: 'SC', name: 'Aset owner SC legacy ditolak' } });
-    const legacyPibcCreate = await req(s1.base, 'POST', '/api/assets', { token: admin, body: { category_name_or_code: 'MSN', owner_division: 'PIBC', name: 'Aset owner PIBC legacy ditolak' } });
+    const legacyScCreate = await req(s1.base, 'POST', '/api/assets', { token: admin, body: { category_name_or_code: 'INV-P', owner_division: 'SC', name: 'Aset owner SC legacy ditolak' } });
+    const legacyPibcCreate = await req(s1.base, 'POST', '/api/assets', { token: admin, body: { category_name_or_code: 'INV-P', owner_division: 'PIBC', name: 'Aset owner PIBC legacy ditolak' } });
     rec('A1b: SC/PIBC legacy tidak boleh menjadi owner aset baru', '409 + 409', `${legacyScCreate.status} + ${legacyPibcCreate.status}`, legacyScCreate.status === 409 && legacyPibcCreate.status === 409);
 
     // A2: create tanpa field → default dari ownership (bukan lokasi)

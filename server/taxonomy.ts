@@ -109,7 +109,8 @@ export function normalizeCategoryMaster(list: unknown): AssetTaxonomyItem[] {
         : (raw.owner_division === 'IT' ? 'IT' : 'General'),
       description: String(raw.description || ''),
       is_loanable_by_default: Boolean(raw.is_loanable_by_default),
-      is_active: raw.is_active !== false,
+      // Legacy location-owner categories remain readable but cannot be selected for new assets.
+      is_active: raw.is_active !== false && !['SC', 'PIBC'].includes(String(raw.owner_division || '').trim().toUpperCase()),
     });
   }
   // An explicit empty array is an intentional empty master; bootstrap fallback applies only to missing/non-array legacy state above.
