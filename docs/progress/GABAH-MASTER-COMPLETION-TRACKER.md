@@ -1,6 +1,6 @@
-# CURRENT DELIVERY CONTROL — 29 November 2026
+# CURRENT DELIVERY CONTROL — 30 November 2026
 
-> This section supersedes the dated 27 November snapshot below for programme direction and current GitHub queue facts. It is still a point-in-time snapshot; refresh before each integration decision.
+> This section supersedes the dated 27 November snapshot below for programme direction and the 29 November queue inventory. Current PR counts were refreshed from GitHub on 30 November; branch count remains the 29 November observation. Refresh before each integration decision.
 
 **Product direction:** [GABAH Product Charter](../GABAH-PRODUCT-CHARTER.md)  
 **Documentation governance:** [Documentation Control](../GABAH-DOCUMENTATION-CONTROL.md)  
@@ -22,15 +22,33 @@
 
 ## 2. GitHub queue observed at review time
 
-- Open PRs at initial review: 50; after safely closing superseded PRs #361 and #367: **43 open PRs** at latest inventory.
-- Branch inventory: **392 branches** observed; full register: [Branch & PR Cleanup Register](../ops/BRANCH-AND-PR-CLEANUP-REGISTER-2026-11-29.md).
+- Open PRs: **48** on 30 November (27 target `main`, 21 target feature branches); query was refreshed after PRs #371–#374 were opened.
+- Branch inventory: **392 branches** observed on 29 November; not refreshed on 30 November. Full register: [Branch & PR Cleanup Register](../ops/BRANCH-AND-PR-CLEANUP-REGISTER-2026-11-29.md).
 - Several PRs are based on other feature branches rather than `main`; these form dependency chains and must not be treated as independent merge candidates.
 - PR #367 was closed as superseded by #368; its documentation changes are reconciled in #369. PR #361 was also closed as superseded by #368. Their branches remain retained because the available GitHub connection does not expose safe branch deletion.
 - PR #369 carries documentation alignment and this product charter. It remains separate from application-source integration.
 - Other open PRs include old work from 17–29 November. Open does not mean current, valid, or safe to merge. Every PR requires base/head/mergeability/diff/CI/test review.
+- PR #371/#372 are a dependency chain above PR #347; PR #372 must not be merged before #371 and #347.
+- PR #374 is stacked above PR #338 and #336; it adds PostgreSQL proof for the RPC borrower / IT MacBook pool flow.
+- PR #373 is independent of the application feature chain; it adds a safe read-only legacy-session inventory tool, not a production cleanup.
+- No PR in this 30 November work was merged; no production database or employee assignment was changed.
 - Branch count exceeds the open-PR count; branches without PRs must be compared to `main` before retirement. Never delete a branch solely because it is old or lacks a PR.
 
-## 3. Hard blockers / known evidence gaps
+## 3. Current exact-head evidence (30 November 2026)
+
+| PR | Scope / dependency | Exact-head CI | Remaining gate |
+|---:|---|---|---|
+| #368 | Startup, RBAC session refresh, bounded module loading; independent | #46283765261 — SUCCESS 123/123 | Browser UAT; multi-replica revocation store remains future architecture |
+| #369 | Documentation alignment and governance | #46319803304 — SUCCESS 120/120 | Owner review; no application source changes |
+| #370 | Read-only persona frontend enforcement | #46321092327 — SUCCESS 120/120 | Persona browser UAT and parent-chain reconciliation |
+| #371 | Retire SC/PIBC as active owner domains; stacked on #347 | #46323279974 — SUCCESS 124/124 | Browser UAT; merge only after #347 |
+| #372 | Contract owner choices from union of effective scopes; stacked on #371 | #46323372362 — SUCCESS 125/125 | Browser UAT; merge only after #371/#347 |
+| #373 | Legacy `user_sessions` aggregate-only inventory; independent | #46324656801 — SUCCESS 121/121 | Production inventory on isolated restored backup; owner-approved retirement decision |
+| #374 | RPC borrower → IT MacBook pool loan lifecycle; stacked on #338/#336 | #46324553499 — SUCCESS 121/121 | Browser UAT with RPC borrower and IT approver |
+
+**Evidence boundary:** CI PASS proves the exact tested commit and disposable CI environment only. It does not prove browser UAT, production data inventory, deployment readiness, or permission correctness for every real employee account.
+
+## 4. Hard blockers / known evidence gaps
 
 1. API design remains a baseline, not a verified endpoint catalogue; route-by-route auth/permission/scope reconciliation is open.
 2. Database design remains a baseline; migration-by-migration and existing-database upgrade reconciliation is open.
@@ -39,7 +57,7 @@
 5. UI menu presence is not proof of working route, API access or workflow completion.
 6. Production readiness is not established; no production deployment or data migration is authorized by this tracker.
 
-## 4. Integration discipline
+## 5. Integration discipline
 
 - One logical change = one canonical PR.
 - Dependent PRs must declare dependency/base and merge order; do not merge a child before its parent.
@@ -47,7 +65,7 @@
 - Keep all branches with unique unmerged work until it is ported or explicitly abandoned.
 - Do not delete open PRs/branches, merge to `main`, or deploy without owner approval.
 
-## 5. Status vocabulary
+## 6. Status vocabulary
 
 - **DONE** — acceptance criteria and exact-commit evidence complete.
 - **IN PROGRESS** — implementation or validation actively underway.
