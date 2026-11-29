@@ -29,6 +29,14 @@ assert.match(categoryRoute, /const source = Array\.isArray\(db\.categories\) \? 
   'category GET must return the authoritative empty master instead of canonical demo fallback');
 assert.doesNotMatch(categoryRoute, /CANONICAL_TAXONOMY/,
   'category GET must not substitute canonical demo records for an empty master');
+const resolveRouteStart = server.indexOf("app.post('/api/taxonomy/resolve'");
+const resolveRouteEnd = server.indexOf("app.get('/api/assets/create-options'", resolveRouteStart);
+assert.ok(resolveRouteStart >= 0 && resolveRouteEnd > resolveRouteStart, 'taxonomy resolve route must exist');
+const resolveRoute = server.slice(resolveRouteStart, resolveRouteEnd);
+assert.match(resolveRoute, /if \(categoryCatalog\.length === 0\)[\s\S]*res\.status\(409\)/,
+  'taxonomy resolve must fail closed when the authoritative category master is empty');
+assert.doesNotMatch(resolveRoute, /CANONICAL_TAXONOMY/,
+  'taxonomy resolve must not fall back to demo categories when the master is empty');
 
 const persistence = fs.readFileSync(new URL('../server/persistence.ts', import.meta.url), 'utf8');
 assert.match(persistence, /if \(Array\.isArray\(state\.categories\)\) db\.categories = state\.categories;/,
@@ -66,3 +74,5 @@ assert.doesNotMatch(createAsset, /categoryCatalog = [\s\S]{0,180}CANONICAL_TAXON
 console.log('PASS | new asset API fails closed when the authoritative category master is empty');
 
 console.log('PASS | category normalizer distinguishes missing legacy state from explicit empty master');
+
+console.log('PASS | taxonomy resolve API fails closed when the authoritative category master is empty');
