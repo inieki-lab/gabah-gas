@@ -135,3 +135,12 @@
 - PR #362 was closed as superseded after its combined code and documentation were copied without loss to draft PR #367, branch `fix/auth-modules-session-timeout-2026-11-29`.
 - PR #367 is the current integration target. Its head currently includes the final regression matcher correction and the documentation reconciliation.
 - Do not treat any failed intermediate CI run on PR #362 as the final result for PR #367. Exact-head CI for PR #367 has not yet been observed; browser UAT remains pending.
+
+## Current integration snapshot — 29 November 2026
+
+- **Branch:** `fix/auth-modules-session-timeout-2026-11-29`
+- **PR:** #367 (open, draft): https://github.com/inieki-lab/gabah-gas/pull/367
+- **Source snapshot before this final worklog entry:** `33f3dbd711219f2a1b9b42820dd215efb5bc5a9d`.
+- **Manual source-contract spot check:** 8/8 targeted checks passed on the combined branch; this does not replace full CI.
+- **Exact-head CI:** no check run is currently attached to the PR #367 head. The latest observed full run on the predecessor PR #362 failed on a stale `if (me)` test matcher; that matcher has since been corrected. Do not claim CI PASS.
+- **Browser UAT:** NOT RUN. Session invalidation is process-local because the current session registry is in-memory per process; horizontal scaling requires shared revocation/session state.
