@@ -54,3 +54,14 @@ A deeper backend trace found that `createAsset()` still substituted `CANONICAL_T
 - The regression now checks the UI, GET route, persistence hydration, and direct asset-create service guard.
 - Commits: `dd6d3e5e` (service guard), `c610a6c6` (regression).
 - A new exact-head CI run is required after these additions; previous run #46320410147 (123/123) validated the earlier API/hydration patch, not this additional guard.
+
+
+### Root-cause correction — normalizer was silently repopulating empty arrays
+
+The persistence and route patches exposed one deeper shared helper: `normalizeCategoryMaster([])` itself returned `CANONICAL_TAXONOMY`. Therefore the earlier GET/hydration changes alone could still not preserve an explicit empty list. The normalizer now distinguishes:
+
+- Missing/non-array legacy state: use the canonical bootstrap fallback for backward compatibility.
+- Explicit array `[]`: preserve `[]` as the intentional authoritative master.
+- Non-empty array: normalize only the supplied master rows.
+
+The regression now covers this distinction in addition to the GET route, restart hydration, Administration UI, and direct asset creation guard. Commits: `1384b753` (normalizer), `3e6e1d50` (regression). New exact-head CI run required after these commits.
