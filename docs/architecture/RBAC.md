@@ -37,7 +37,7 @@ GABAH tidak menggunakan sembilan label role lama sebagai daftar role permanen. R
 5. Profil utama hanya `Karyawan` atau `Admin GABAH`. Fungsi IT, GA, Auditor, Humas, Sekretariat Direksi, ME Admin, dan fungsi lain diberikan melalui assignment Dynamic RBAC; jangan membuat union role primer baru di kode.
 6. Role tidak aktif, user nonaktif, scope tidak dikenal, dan role dinamis tanpa scope harus gagal tertutup (deny-by-default).
 7. Jabatan dan lokasi kerja tidak memberikan permission secara implisit.
-8. Auditor hanya memiliki akses baca yang diberikan secara eksplisit; operasi mutasi harus ditolak di backend.
+8. Kebijakan read-only memakai marker `security.read_only` yang dapat ditetapkan pada role Dynamic RBAC apa pun; template Auditor lama menerima marker kompatibilitas. Operasi mutasi harus ditolak di backend meskipun role lain memberi permission tulis. Identitas Auditor tetap terpisah untuk cakupan global-observer; marker read-only custom tidak memperluas data visibility di luar scope eksplisit.
 9. Super Admin mengelola role template, permission, scope, master owner domain, master lokasi, dan assignment user. Assignment harus transaksional, tervalidasi, diaudit, dan melindungi Super Admin aktif terakhir.
 
 ### 1.3 Model lokasi dan owner
@@ -47,14 +47,14 @@ Lokasi kantor aktif saat ini: HO (OFF-KP), PIBC (OFF-PIBC), RPC/SC (OFF-RPC), Pa
 Owner domain adalah master fleksibel (misalnya IT, GA, dan domain fungsi lain yang secara eksplisit disahkan). RPC/SC dan PIBC adalah lokasi/operasional context, bukan owner domain otomatis. IT mengelola owner IT lintas lokasi; GA mengelola owner GA lintas lokasi. Super Admin dapat mengatur pola luas seperti GA = semua owner kecuali IT, tetapi konfigurasi tersebut tidak aktif otomatis. GA dapat diberi permission assets.read.it_workstations untuk melihat Laptop/PC milik IT secara read-only. Owner dan scope tidak ditentukan oleh lokasi kantor atau lokasi fisik.
 
 
-### 1.5 Status Implementasi dan Bukti Terkini (25 November 2026)
+### 1.5 Status Implementasi dan Bukti Terkini (29 November 2026)
 
 - Model profil utama yang berlaku tetap hanya **Admin GABAH** dan **Karyawan**. IT, GA, Auditor, Humas, Sekretariat Direksi, ME, dan fungsi lain adalah role/capability tambahan yang ditetapkan melalui Dynamic RBAC. Supply Chain/SC dan PIBC adalah unit/lokasi, bukan profil atau role primer.
-- Implementasi backend telah melalui audit endpoint bertahap dan regression CI; worklog aktif: `docs/progress/GABAH-ENDPOINT-AUTHZ-AUDIT-WORKLOG-2026-11-25.md`.
-- Bukti CI untuk perubahan aplikasi terakhir pada baseline dokumen ini: run `45643550850` (118/118) termasuk typecheck, production build, Docker runtime smoke, PostgreSQL 17 integration, P0 live HTTP security, maintenance lifecycle, notification recipient, dan master-data input integrity.
-- Bukti tersebut membuktikan skenario otomatis yang dijalankan saja. Browser UAT per persona, upgrade rehearsal dari database legacy, backup/restore, staging deploy/rollback, dan business-owner sign-off masih merupakan release gate yang belum dipenuhi.
+- Generic read-only sudah diimplementasikan melalui permission marker `security.read_only` pada PR #301 (merge commit `18f068bc2b0a5f5b8137abcf3bf656b3a6f934e6`). Auditor menerima marker yang sama melalui migration kompatibilitas; `isAuditorActor()` tetap terpisah untuk visibility global Auditor lama. Issue #289 masih terbuka untuk verifikasi seluruh acceptance criteria, endpoint parity, upgrade/fresh DB rehearsal, dan browser UAT.
+- Current `main`: `9bb7fbed8b693159ef88c100e86748099f518320`; exact-main CI #46212826749 PASS 120/120. PR #366 yang menghasilkan SHA tersebut hanya mengubah dokumentasi.
+- Pekerjaan yang belum terintegrasi: timeout status modul dan invalidasi sesi setelah perubahan policy (PR #362, CI terbaru masih pending); union owner-scope multi-role (PR #365); filter kategori tiket (PR #363); batas menu lisensi GA (PR #364); persona navigasi pengembalian pinjaman sendiri (PR #358); dan bentrok pinjaman overdue/non-overlap (PR #336/#338). CI pada PR tersebut tidak berarti perubahan sudah ada di `main`.
+- Bukti CI hanya membuktikan skenario otomatis yang dijalankan. Browser UAT per persona/lokasi, upgrade rehearsal dari database legacy, backup/restore, staging deploy/rollback, dan business-owner sign-off masih merupakan release gate yang belum dipenuhi.
 - Matriks legacy pada Bagian 1.4 hanya fixture/alias historis untuk kompatibilitas; bukan daftar role aktif, roster HR, atau sumber permission produksi.
-
 ### 1.4 Legacy role labels
 
 Profil utama yang boleh disimpan di `users.role` hanya `Admin GABAH` dan `Karyawan`. IT, GA, Auditor, Humas, Sekretariat Direksi, ME Admin, dan fungsi lainnya adalah role/capability tambahan dari Dynamic RBAC. RPC/SC dan PIBC adalah lokasi/unit operasional, bukan role. Migration `048_dynamic_employee_profile_normalization.sql` menormalkan label primer lama menjadi Karyawan, mempertahankan assignment fungsi IT/GA/Auditor/Humas/Sekretariat Direksi sebagai role tambahan, dan menonaktifkan template lokasi `supply_chain`/`pibc`. Jangan mengubah akun produksi secara manual di luar migration yang ditinjau, backup, dan rollback.
