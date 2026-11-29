@@ -343,8 +343,8 @@ Audit seluruh 10 menu Administration Control Panel menghasilkan perbaikan beriku
 | Browser UAT per persona (Admin GABAH/Superadmin, Karyawan, IT, GA, Auditor, Humas, Sekretariat Direksi, ME) | NOT RUN | Perlu akun UAT dan browser pada environment pengguna |
 | Role × menu × module × location matrix | NOT RUN | Uji tiap user/role tambahan, lokasi, direct URL, dan API |
 | Custom Dynamic RBAC read-only | IMPLEMENTED / UAT PENDING | PR #301 merged (`18f068b`); CI #45625865976 PASS; issue #289 follow-up remains open; browser UAT belum dilakukan |
-| Role permission/scope change session invalidation | IN PROGRESS | Combined PR #368; exact-head CI pending; browser UAT wajib |
-| Stalled module-status request timeout/retry | IN PROGRESS | Combined PR #368; exact-head CI pending; browser UAT wajib |
+| Role permission/scope change session invalidation | CI PASS / UAT PENDING | PR #368 exact-head CI #46270453759 PASS 122/122; browser UAT wajib |
+| Stalled module-status request timeout/retry | CI PASS / UAT PENDING | PR #368 exact-head CI #46270453759 PASS 122/122; browser UAT wajib |
 | Ticket category filter by effective function | CI PASS / UAT PENDING | PR #363, exact-head CI #46130153397; belum merged |
 | GA Software & SaaS menu boundary | CI PASS / UAT PENDING | PR #364, exact-head CI #46131411374; belum merged |
 | Multi-role owner-scope union | CI PASS / UAT PENDING | PR #365, exact-head CI #46166326847; belum merged |
