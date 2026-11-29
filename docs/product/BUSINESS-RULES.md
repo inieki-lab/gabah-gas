@@ -4,7 +4,7 @@
 **Sistem:** GABAH (*General Asset, Business & Automated Helpdesk*)  
 **Organisasi:** PT Food Station Tjipinang Jaya (Perseroda)  
 **Status:** Register aturan bisnis dan keputusan pemilik proses. Setiap aturan harus memiliki status persetujuan; kesesuaian implementasi dicatat terpisah dan diverifikasi terhadap kode serta UAT.  
-**Terakhir Ditinjau untuk tata kelola dokumen:** 23 November 2026 (isi aturan historis masih memerlukan rekonsiliasi per aturan)  
+**Terakhir Ditinjau untuk tata kelola dokumen:** 29 November 2026 (rekonsiliasi terbatas pada BR-00, BR-04b, BR-06, dan BR-07.1; aturan lain tetap memerlukan validasi per aturan)  
 
 ---
 
