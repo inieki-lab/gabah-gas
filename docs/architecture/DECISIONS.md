@@ -57,7 +57,7 @@
   3. Sesi aktif disimpan di registry memori proses. Tabel legacy `user_sessions` tidak dipakai runtime; restart proses mengharuskan login ulang.
   4. Cookie-based mutations wajib lolos validasi Origin same-origin; identitas dan permission tetap diverifikasi server-side.
   5. Read-only enforcement harus mengikuti policy/capability Dynamic RBAC yang efektif, bukan menganggap label Auditor sebagai satu-satunya mekanisme konfigurasi.
-- **Status**: Transport dan lifecycle sesi diverifikasi pada `server/auth.ts`, `server.ts`, `src/services/gabahApi.ts`; policy read-only masih harus dievaluasi terhadap endpoint dan custom-role UAT. Lihat `docs/architecture/API-DESIGN.md`, `docs/architecture/RBAC.md`, dan `docs/IMPLEMENTATION-TRUTH-REGISTER.md`.)
+- **Status**: Transport dan lifecycle sesi diverifikasi pada `server/auth.ts`, `server.ts`, `src/services/gabahApi.ts`; policy read-only masih harus dievaluasi terhadap endpoint dan custom-role UAT. Lihat `docs/architecture/API-DESIGN.md`, `docs/architecture/RBAC.md`, dan `docs/IMPLEMENTATION-TRUTH-REGISTER.md`.
 
 ---
 
