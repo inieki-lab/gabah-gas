@@ -124,7 +124,7 @@ Setelah pemetaan awal, dokumen aktif berikut diselaraskan secara selektif berdas
 - `docs/IMPLEMENTATION-TRUTH-REGISTER.md`: baseline main dan CI 120/120 dicatat; pekerjaan PR #368 tetap dipisahkan dari main karena belum merged, dengan exact-head CI #46270453759 PASS 122/122 dan browser UAT pending.
 - `docs/progress/GABAH-DOCUMENTATION-ALIGNMENT-WORKLOG.md`: Pass 13 mencatat keputusan integrasi dan file yang diselaraskan.
 
-Perubahan di atas adalah dokumentasi-only. Pemeriksaan seluruh link Markdown, audit endpoint menyeluruh, dan browser UAT masih belum selesai.
+Perubahan di atas adalah dokumentasi-only. Pemeriksaan tautan relatif pada 12 dokumen yang diubah: **PASS, 0 broken links**. Pemeriksaan seluruh 47 file Markdown, audit endpoint menyeluruh, dan browser UAT masih belum selesai.
 
 ## 6. Batas audit ini
 
