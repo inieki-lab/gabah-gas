@@ -24,3 +24,22 @@ Administration initialized the asset-category master with hard-coded demo record
 
 ## Next
 Run exact-head CI and verify category create/edit flows against the authoritative master. Do not merge to `main` without owner approval.
+
+## Follow-up source audit — API and restart persistence defect (30 November 2026)
+
+The initial UI-only correction was insufficient. Review of the parent branch found two additional authoritative-state defects:
+
+- `GET /api/taxonomy/categories` replaced an empty in-memory master with `CANONICAL_TAXONOMY`, so the browser could never receive a genuine empty array.
+- Snapshot hydration ignored `state.categories: []` because it required `length > 0`; after restart, an intentionally emptied master could be repopulated from the bootstrap seed.
+
+### Correction committed on this branch
+
+- API now returns the normalized contents of `db.categories`, including `[]`; it no longer substitutes demo taxonomy for an empty master.
+- Persistence hydration now distinguishes an explicitly present empty array from an older snapshot that predates the `categories` field. Explicit `[]` survives restart; a missing field retains the first-install seed for backward compatibility.
+- Regression script now checks the Administration UI, GET route, and hydration contract together.
+- Commits: `b6428144` (API), `e4252932` (persistence), `b9587b3f` (regression).
+- No live database, production category records, or Docker volume was touched.
+
+### Validation boundary
+
+The expanded regression is committed but exact-head CI has not yet been observed. A disposable PostgreSQL/API test proving an actually empty category master across restart and CRUD remains required; source-contract checks alone are not runtime proof.
