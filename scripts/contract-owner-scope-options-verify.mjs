@@ -34,6 +34,8 @@ assert.doesNotMatch(modal, /gabahApi\.getDivisions\(\)/,
   'contract form must not treat the full organization master as the actor owner choices');
 assert.match(modal, /disabled=\{ownerDomainsLoading \|\| ownerDomains\.length <= 1\}/,
   'non-admin users with multiple explicit scopes must be able to select among them');
+assert.match(modal, /options\.length === 1 \? options\[0\]\.code : ''/,
+  'multiple allowed owners require explicit selection if the current division is not among them');
 assert.match(modal, /Daftar pilihan dibatasi oleh permission dan scope owner efektif akun ini/);
 assert.match(integration, /multiScopeCodes\.join\(','\) === 'GA,IT'/);
 
