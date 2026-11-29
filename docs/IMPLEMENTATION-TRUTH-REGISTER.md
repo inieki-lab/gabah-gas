@@ -1,10 +1,11 @@
 # GABAH — Implementation Truth Register
 
-**Baseline reviewed:** `main` at `57b69b3` (PR #264 merge)  
-**Review date:** 24 November 2026  
-**Status:** Historical source-inspection snapshot with linked CI evidence; not a production-readiness approval. The 24 November baseline is not current main status. Revalidate every claim against the current commit before relying on it.
+**Historical source-inspection baseline:** `main` at `57b69b3` (PR #264 merge; 24 November 2026).  
+**Current repository head:** `main` at `9bb7fbed8b693159ef88c100e86748099f518320` (29 November 2026; PR #366 documentation-only merge).  
+**Current main CI:** PASS, run [#46212826749](https://github.com/inieki-lab/gabah-gas/actions/runs/46212826749), 120/120 steps on the exact current main SHA.  
+**Status:** The original source table is a historical inspection baseline. Current implementation and open-PR status are reconciled in Section 5 below; this is not a production-readiness approval.
 
-> **Current documentation audit:** See [Vibecoding Standard Audit — 29 November 2026](./audits/VIBECODING-STANDARD-AUDIT-2026-11-29.md) for the repository inventory, document mapping, stale-baseline findings, open PR conflicts, and remaining reconciliation work. This pointer does not upgrade historical findings to current implementation evidence.
+> **Documentation audit:** See [Vibecoding Standard Audit — 29 November 2026](./audits/VIBECODING-STANDARD-AUDIT-2026-11-29.md).
 
 This register separates owner-approved intent from behavior actually visible in the source. “IMPLEMENTED” below means the relevant code path was found by inspection only; it does not mean integration/UAT has passed.
 
@@ -15,7 +16,7 @@ This register separates owner-approved intent from behavior actually visible in 
 | API authentication | Browser sessions use the HttpOnly `gabah_session` cookie with SameSite protection; legacy Bearer transport remains for compatibility. Mutating cookie-authenticated requests require same-origin validation. | PR #256 merged; PR #262 CI verifies cross-instance cookie sessions; browser UAT and production HTTPS/proxy validation remain |
 | PostgreSQL Dynamic RBAC | `server/rbac-policy.ts` loads assigned roles, permissions, and scopes from PostgreSQL. Each application process refreshes its local policy cache every 5 seconds in addition to immediate refresh after local mutations; overlapping refreshes are serialized and failed refreshes clear grants (default-deny). | IMPLEMENTED; CI integration covers two-process grant revocation/restoration and policy-query failure/recovery; deployment network fault UAT remains |
 | Superadmin | PostgreSQL mode resolves Superadmin from assigned role metadata, not merely the legacy `ServerUser.role` label. Auditor precedence blocks Superadmin elevation when Auditor is also assigned. | IMPLEMENTED by source inspection; test assignment combinations |
-| Auditor/read-only | `isAuditorActor()` and `isAuditorUserId()` special-case the fixed role key `auditor` in PostgreSQL mode; middleware blocks non-GET requests except narrowly allowed logout/notification-read actions. A custom role with an independently configured read-only intent does not automatically inherit this behavior. | IMPLEMENTED for the fixed Auditor template; PARTIAL against fully configurable capability semantics. Owner decision/architecture needed before generalizing read-only policy; verify every mutation route and exception |
+| Generic read-only policy | `server/rbac-policy.ts` treats either the legacy `auditor` assignment or an explicit `security.read_only` permission as read-only. `isReadOnlyPermissionKey()` applies a narrow read/view/list allowlist; `hasRbacPermission()` and `getEffectivePermissionKeys()` suppress write grants, including when another role is assigned. `server.ts` middleware enforces the policy in PostgreSQL and file-store modes. `isAuditorActor()` remains separate for Auditor-specific global-observer visibility; read-only alone does not grant global data visibility. | IMPLEMENTED by PR #301 (merge commit `18f068bc2b0a5f5b8137abcf3bf656b3a6f934e6`; exact-head CI #45625865976 PASS). Issue #289 remains OPEN for full acceptance-criteria closure, endpoint parity, fresh/upgrade validation, and browser UAT; do not claim those release checks complete |
 | Asset read scope | `GabahDomainService.getScopedAssets()` combines dynamic asset scopes with a specific read-only IT workstation capability limited to owner IT + categories HLT/HPC. | IMPLEMENTED by source inspection; verify list, search, dashboard, export, and direct-ID parity |
 | Asset creation | `GabahDomainService.createAsset()` rejects owner codes SC, PIBC, and UNASSIGNED; requires an active owner master; then requires `assets.create` plus matching owner scope. IT hardware/software is forced to owner IT; INV-F is forced to GA. | Source + CI regression: PR #265/#267 merged; CI #3420 passed 119/119; CR-04/CR-05 passed 185/185 including custom GA+RPCSC role and fail-closed Karyawan/Auditor cases |
 | Asset create-options UI | `GET /api/assets/create-options` returns only active owner masters allowed by `assets.create` + explicit owner scope; categories are active and restricted to returned owners. `CreateAssetModal` consumes the typed API client, uses server-derived choices, and fails closed on loading/error/empty results. | PR #265/#267 merged; CI #3420 passed 119/119; CR-04/CR-05 185/185; issue #122 closed |
@@ -34,7 +35,7 @@ This register separates owner-approved intent from behavior actually visible in 
 ## 2. Important interpretation
 
 - The two primary profiles are Admin GABAH and Karyawan. The number and names of additional function roles are not fixed. Any role-name-specific compatibility branch must be isolated, labeled, and tested as legacy; production authorization must use PostgreSQL assignments, permissions, and scopes.
-- The fixed `auditor` role-key deny-write rule is a known exception to fully generic role behavior. Do not claim that any custom role can be configured as read-only until a generic, explicit policy mechanism is implemented and tested (issue #289).
+- Generic read-only is implemented through explicit `security.read_only`; the legacy Auditor role remains a compatibility source of the marker. `isAuditorActor()` still has a separate Auditor-specific global-observer meaning. Read-only must never imply global visibility. Issue #289 remains open for full route/acceptance/UAT closure.
 - SC/PIBC remain legacy entries in the shared `divisions`/owner master even though they are office-location aliases in the current business model. Do not grant new owner/contract scope from those legacy codes; retirement without deleting historical references is tracked in issue #291.
 
 - A PostgreSQL Dynamic RBAC grant can authorize a custom role for supported permission/scope checks. Legacy role labels remain only in explicit import/backfill and compatibility branches; they are not valid primary profiles after migration `048`.
@@ -65,3 +66,35 @@ This register separates owner-approved intent from behavior actually visible in 
 - PR #264 merged; CI run #3410 passed 119/119, including PostgreSQL two-connection Superadmin demotion race and all three guarded account mutation paths. Issue #247 closed.
 - Browser UAT, production HTTPS/reverse-proxy validation, PostgreSQL network interruption UAT, and penetration testing remain separate release gates.
 - Recheck the register whenever the base branch changes or the referenced implementation changes.
+
+## 5. Current mainline reconciliation — 29 November 2026
+
+### Verified repository and CI baseline
+
+- Current `main`: `9bb7fbed8b693159ef88c100e86748099f518320`.
+- PR #366 changed documentation only; no application source, migration, schema, or operational data changed in that merge.
+- Exact-main CI: run #46212826749, PASS 120/120 steps. This is automated CI evidence only; it does not prove browser UAT, deployment rehearsal, backup/restore, or business sign-off.
+- The 24 November source table above must not be read as a full re-audit of every endpoint on 29 November. The statuses below distinguish what is currently on `main` from work that exists only in open PR branches.
+
+### Current implementation and integration gaps
+
+| Area | Current `main` status | Current evidence / follow-up |
+|---|---|---|
+| Generic Dynamic RBAC read-only | IMPLEMENTED in code | PR #301 merged (`18f068b`); explicit `security.read_only` marker suppresses write permissions while retaining scoped read permissions. Issue #289 remains open for full acceptance criteria and browser UAT. |
+| Module status request timeout | NOT IMPLEMENTED in `main` | Current `src/services/gabahApi.ts:getModules()` has no timeout; “Memuat status modul…” can still persist if the request hangs. Timeout work is included in candidate implementation PR #368; exact-head CI is pending and browser UAT is not run. |
+| Role permission/scope change session invalidation | NOT IMPLEMENTED in `main` | Current role permission/scope routes refresh policy but do not revoke all affected users' stale sessions. candidate implementation PR #368 adds change-sensitive, process-local invalidation and global 401 handling; exact-head CI is pending. Sessions are memory-only per process, so this does not provide distributed revocation across horizontally scaled app replicas; a shared revocation/session store would be required before scaling. |
+| Multi-role owner-scope union | NOT IMPLEMENTED in `main` | Current resolver still aggregates `division_except` scopes across policies; PR #365 adds per-role union semantics and has exact-head CI PASS #46166326847. Browser UAT pending. |
+| Ticket category filter by effective function | NOT IMPLEMENTED in `main` | PR #363 changes UI category choices to follow effective function + already-scoped ticket data; exact-head CI PASS #46130153397. Browser UAT pending. |
+| GA Software & SaaS menu | NOT IMPLEMENTED in `main` | Default GA role still receives `licenses.read` until additive migration 050 is integrated. PR #364 exact-head CI PASS #46131411374; browser UAT pending. |
+| Staff self-return navigation persona | NOT IMPLEMENTED in `main` | Main navigation still treats `loans.return` as operational capability; PR #358 aligns Dashboard and Sidebar persona logic. Exact-head CI PASS #46129564933; browser UAT pending. |
+| Loan overdue and non-overlapping reservations | NOT IMPLEMENTED in `main` | PR #336 adds overdue custody lock; PR #338 (stacked on #336) allows non-overlapping future reservations on `reserved` assets. CI runs #45750570433 and #45752952068 passed; disposable PostgreSQL rehearsal and browser UAT remain. |
+| Legacy SC/PIBC owner domains | OPEN | Issue #291 remains open. PRs #328/#330 are not integrated; preserve historical rows and do not create new owner records under location codes. |
+| Legacy `user_sessions` table inventory | OPEN | Issue #293 remains open; PR #334 is a draft read-only inventory tool. No production token values or production rows were inspected. |
+
+### Required next verification
+
+1. Run browser UAT for the candidate implementation PR #368: affected role users must be logged out only after a real policy change; no-op saves must not log users out; stalled module registry requests must show a retry state after 12 seconds.
+2. Complete the role × menu × module × location UAT matrix with Admin GABAH/Superadmin, Karyawan, IT, GA, Auditor, Humas, Sekretariat Direksi, and ME personas, including direct URL and API negative tests.
+3. Complete UAT for PRs #358, #363, #364, #365 and loan PRs #336/#338 after integration; CI on a PR branch is not evidence that the change is in `main`.
+4. Close issue #291 only after SC/PIBC are excluded from new owner choices and contract creation while historical records remain readable; use a backed-up rehearsal database.
+5. Close issue #293 only after a protected rehearsal DB inventory and owner-approved revocation/drop decision; do not inspect or export live production tokens.
