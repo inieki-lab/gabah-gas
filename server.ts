@@ -2180,7 +2180,8 @@ async function startServer() {
   // uppercase, main_type pada domain kanonikal, is_active default true) sehingga
   // data lama tanpa field baru tetap terbaca konsisten oleh UI.
   app.get('/api/taxonomy/categories', (req, res) => {
-    const source = (db.categories && db.categories.length > 0) ? db.categories : CANONICAL_TAXONOMY;
+    // An empty category master is authoritative after initialization; never repopulate it from demo taxonomy.
+    const source = Array.isArray(db.categories) ? db.categories : [];
     const retiredLocationOwnerCodes = new Set(['SC', 'PIBC']);
     const categories = normalizeCategoryMaster(source).map(category =>
       retiredLocationOwnerCodes.has(String(category.owner_division || '').trim().toUpperCase())
@@ -2867,12 +2868,16 @@ async function startServer() {
   app.post('/api/taxonomy/resolve', (req, res) => {
     try {
       const { nameOrCode, owner_division } = req.body;
-      // T2B-3: resolve terhadap master kategori yang sedang berlaku.
-      const resolved = resolveTaxonomyByHumanName(
-        nameOrCode,
-        owner_division,
-        (db.categories && db.categories.length > 0) ? db.categories : CANONICAL_TAXONOMY,
-      );
+      // Do not expose bootstrap taxonomy as selectable master data after an
+      // administrator intentionally empties the authoritative category list.
+      const categoryCatalog = Array.isArray(db.categories) ? db.categories : [];
+      if (categoryCatalog.length === 0) {
+        return res.status(409).json({
+          success: false,
+          message: 'Master kategori aset masih kosong. Tambahkan kategori aktif melalui Administrasi terlebih dahulu.',
+        });
+      }
+      const resolved = resolveTaxonomyByHumanName(nameOrCode, owner_division, categoryCatalog);
       res.json({ success: true, data: resolved });
     } catch (err: any) {
       res.status(400).json({ success: false, message: err.message });
