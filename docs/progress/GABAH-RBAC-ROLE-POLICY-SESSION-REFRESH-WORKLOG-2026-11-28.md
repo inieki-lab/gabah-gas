@@ -129,3 +129,9 @@
 - Updated the test matcher to allow that explicit guard reset while still requiring generation increment, role-scoped state clearing, and identity assignment.
 - Test-only correction commit: `2b509e4dd35bb328f0692bd5fdcb67fd586283b8`.
 - Exact-head CI after this correction: pending; prior failed intermediate runs remain historical only.
+
+## PR tracking update — 29 November 2026
+
+- PR #362 was closed as superseded after its combined code and documentation were copied without loss to draft PR #367, branch `fix/auth-modules-session-timeout-2026-11-29`.
+- PR #367 is the current integration target. Its head currently includes the final regression matcher correction and the documentation reconciliation.
+- Do not treat any failed intermediate CI run on PR #362 as the final result for PR #367. Exact-head CI for PR #367 has not yet been observed; browser UAT remains pending.
