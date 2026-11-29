@@ -3941,8 +3941,13 @@ export const AdministrationModal: React.FC<AdministrationModalProps> = ({
                             className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-emerald-500"
                           >
                             <option value="">— Pilih owner domain —</option>
-                            <option value="IT">IT (Teknologi Informasi)</option>
-                            <option value="GA">GA (General Affairs / Umum)</option>
+                            {divisions
+                              .filter(owner => owner.is_active !== false && !['SC', 'PIBC', 'UNASSIGNED'].includes(String(owner.code || '').trim().toUpperCase()))
+                              .map(owner => (
+                                <option key={owner.code} value={owner.code}>
+                                  {owner.code} ({owner.name})
+                                </option>
+                              ))}
                           </select>
                         </div>
                       </div>
