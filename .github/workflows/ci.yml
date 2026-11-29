@@ -83,6 +83,9 @@ jobs:
       - name: Dynamic RBAC foundation contract checks
         run: npm run test:dynamic-rbac-foundation
 
+      - name: RBAC role permission and scope change session refresh
+        run: npm run test:rbac-role-change-session-refresh
+
       - name: Vendor and Knowledge Base fail-closed authorization contract
         run: npm run test:vendor-knowledge-rbac-fail-closed
 
@@ -244,6 +247,9 @@ jobs:
       - name: Module lifecycle API and enforcement contract
         run: npm run test:module-lifecycle-api
 
+      - name: Module status stalled-request timeout regression
+        run: npm run test:module-status-timeout
+
       - name: Module lifecycle UI and navigation contract
         run: npm run test:module-lifecycle-ui
 
@@ -286,7 +292,7 @@ jobs:
       - name: Loan borrower self-return authorization regression
         run: npm run test:loan-borrower-return
 
-      - name: Effective permission UI regression (Superadmin + wildcard)
+      - name: Effective permission UI regression (session restore + Superadmin + wildcard)
         run: npm run test:effective-permission-ui
 
       - name: Loan authorization and state transitions
