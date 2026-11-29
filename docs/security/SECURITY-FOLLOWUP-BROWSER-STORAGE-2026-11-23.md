@@ -1,5 +1,7 @@
 # GABAH — Security Follow-up: Browser Storage Review (2026-11-23)
 
+> **HISTORICAL SOURCE REVIEW — NOT CURRENT SECURITY STATUS.** Findings below were observed on base commit `e9635788e27f9499b06ed3d814714b9f713290ee`. Revalidate each key against current source before treating it as open or fixed. This report is not a penetration test and does not override the current browser authentication contract in `docs/architecture/API-DESIGN.md`.
+
 **Reviewed base:** `main` at `e9635788e27f9499b06ed3d814714b9f713290ee`  
 **Scope:** source inspection of browser storage usage and Administration UI persistence.  
 **Type:** static source review; not a penetration test.

@@ -141,7 +141,6 @@ Mulai dari [Documentation Authority & AI Handoff Guide](./docs/GABAH-DOCUMENTATI
   - [docs/design/DESIGN-SYSTEM.md](./docs/design/DESIGN-SYSTEM.md) — Tipografi, palet warna korporat, tombol, form, dan modal
   - [docs/asset/ASSET-NUMBERING.md](./docs/asset/ASSET-NUMBERING.md) — catatan implementasi generator dan kebijakan penomoran yang masih menunggu standar korporat
   - [docs/testing/UAT.md](./docs/testing/UAT.md) — Skenario pengujian penerimaan pengguna (UAT) dan uji keamanan negatif
-- **Catatan Audit Sebelumnya**:
-  - [AUDIT_NOTES.md](./AUDIT_NOTES.md) — Catatan rekam jejak pembaruan dan changelog audit
+- **Riwayat pekerjaan**: gunakan dokumen WORKLOG bertanggal di `docs/progress/`. Laporan audit snapshot lama yang tidak lagi mencerminkan baseline aktif telah dihapus; jangan gunakan salinan audit lama sebagai acuan sistem.
 
 ---

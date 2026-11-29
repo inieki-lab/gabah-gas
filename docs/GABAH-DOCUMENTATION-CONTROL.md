@@ -3,7 +3,7 @@
 **Purpose:** Shared operating context for every developer and AI agent working on this repository.
 **Applies to:** Dyad, ChatGPT, Codex, Gemini, and human contributors.
 **Status:** Active documentation governance; it does not certify that every feature is complete or production-ready.
-**Last reviewed:** 25 November 2026
+**Last reviewed:** 29 November 2026
 
 > Start here before changing code or documentation. This file defines how repository documents relate to one another; it does not replace product requirements, business decisions, source code, migrations, or test evidence.
 
@@ -52,8 +52,8 @@ Never assume that a document is current because its title says “Authoritative�
 | `docs/asset/ASSET-NUMBERING.md` | Approved numbering policy plus implementation limitations | Authority to invent corporate numbering standards |
 | `docs/design/DESIGN-SYSTEM.md` | Implemented visual tokens and interaction conventions | Substitute for workflow/accessibility UAT |
 | `docs/testing/UAT.md` and `MASTER-TEST-STRATEGY.md` | Executable scenarios, expected results and evidence | Evidence of PASS before execution |
+| `CHANGELOG.md` | Dated chronological release/change history | Current implementation status or active business rules |
 | `docs/progress/*WORKLOG*.md` | Chronological work, commits, findings, blockers and next actions | Replacement for current specifications |
-| `GABAH-AUDIT-REPORT.md`, `AUDIT_NOTES.md` | Historical audit snapshots and follow-up references | Current status without dated revalidation |
 
 ## 4. Truth labels — mandatory
 
@@ -138,3 +138,10 @@ Report:
 - next action.
 
 If work continues in another AI session, the next agent must start with this guide, the latest WORKLOG, current PR/branch state and the exact commit. Do not ask the user to repeat context already recorded here.
+
+
+## 10. Historical document cleanup
+
+- Obsolete top-level audit/architecture snapshot reports that described superseded role, authentication, persistence, or implementation baselines have been removed from the active repository tree.
+- Chronological WORKLOG files remain as historical traceability records. They are not current specifications and must never override the active project context, implementation truth register, requirements, business rules, or executable source.
+- Do not recreate standalone “current state” or “final audit” reports as competing sources of truth. Update the relevant active document and append dated evidence to the appropriate WORKLOG instead.
