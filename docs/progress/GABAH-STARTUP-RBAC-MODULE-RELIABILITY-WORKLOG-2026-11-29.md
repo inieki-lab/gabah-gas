@@ -1,0 +1,55 @@
+# GABAH — Startup, Module Loading, and RBAC Session Reliability Worklog
+
+**Tanggal:** 29 November 2026  
+**Base:** `main`  
+**Branch:** `fix/startup-rbac-module-reliability-2026-11-29`  
+**PR:** #368 (draft)  
+**Status:** Implemented on branch; exact-head CI running; browser UAT not run.
+
+## Temuan
+
+1. A request to `GET /api/modules` could remain pending indefinitely because the API client had no timeout for this request. The app waits for verified module status before rendering module navigation, so a stalled request could leave the user at “Memuat status modul…” forever.
+2. Dynamic RBAC permission/scope changes refreshed the server policy cache but did not invalidate active sessions for users assigned to the changed role. The browser's effective permission snapshot could therefore become stale relative to backend policy.
+3. Authenticated API 401 responses needed one consistent client-side path to clear identity and role-scoped data and return to login.
+
+## Changes
+
+- Add a 12-second AbortController timeout to `gabahApi.getModules()`; clear the timer in `finally` and return an actionable timeout message.
+- Preserve the existing fail-closed module status state and retry path; a timeout never activates modules or grants access.
+- In role permission/scope update transactions, detect actual changes and collect affected user IDs. After commit, revoke affected sessions (excluding the acting Superadmin), refresh RBAC policy, and return an affected-user count.
+- Administration UI explains that affected employees must sign in again.
+- Authenticated API 401 dispatches a session-expired event; the app clears role-scoped collections and transient state and returns to login.
+- Add CI regression scripts for module timeout and role-session refresh; update effective-permission UI source matcher for the explicit session-expiry reset during restore.
+
+## Files changed
+
+- `server.ts`
+- `src/App.tsx`
+- `src/services/gabahApi.ts`
+- `src/components/modals/AdministrationModal.tsx`
+- `package.json`
+- `.github/workflows/ci.yml`
+- `scripts/effective-permission-ui-verify.mjs`
+- `scripts/module-status-timeout-verify.mjs`
+- `scripts/rbac-role-change-session-refresh-verify.mjs`
+
+## Validation
+
+- Source changes and regression scripts are on clean branch from current main.
+- Exact-head GitHub Actions run: pending; only record the final result after run completion.
+- Browser UAT: NOT RUN.
+- Docker local run against a fresh PostgreSQL 17 database: NOT RUN in this work session.
+- No production database, production user/session data, schema migration, or permission assignment was changed.
+
+## Required browser UAT
+
+1. Assign two test users to a custom Dynamic RBAC role; change its permissions and scopes. Confirm affected sessions must log in again, acting Superadmin remains signed in, and no-op save does not revoke sessions.
+2. Stall `GET /api/modules` for more than 12 seconds. Confirm an actionable error and retry appear, with no menus rendered from unverified status. Restore endpoint and retry.
+3. Force an authenticated API 401. Confirm app clears user identity, role-scoped data, and transient modal state and returns to login.
+4. Verify unaffected users and unrelated sessions remain operational.
+
+## Safety and limitations
+
+- Session revocation applies to the current in-memory application process only. It does not claim distributed revocation across multiple app replicas. A scaled deployment requires a shared session/revocation store.
+- Module timeout is a reliability behavior only; it does not grant module access.
+- PR #368 remains draft until exact-head CI is green and code review is complete. No merge/deployment performed.
