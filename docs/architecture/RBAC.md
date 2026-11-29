@@ -4,7 +4,7 @@
 **Sistem:** GABAH (*General Asset, Business & Automated Helpdesk*)  
 **Organisasi:** PT Food Station Tjipinang Jaya (Perseroda)  
 **Status:** Spesifikasi target Dynamic RBAC; implementasi masih dalam audit dan UAT. Matriks role lama di bawah bukan sumber otorisasi aktif.  
-**Terakhir Diperbarui:** 25 November 2026  
+**Terakhir Diperbarui:** 29 November 2026  
 
 ---
 
@@ -55,6 +55,10 @@ Owner domain adalah master fleksibel (misalnya IT, GA, dan domain fungsi lain ya
 - Pekerjaan yang belum terintegrasi: timeout status modul dan invalidasi sesi setelah perubahan policy (PR #368, CI terbaru masih pending); union owner-scope multi-role (PR #365); filter kategori tiket (PR #363); batas menu lisensi GA (PR #364); persona navigasi pengembalian pinjaman sendiri (PR #358); dan bentrok pinjaman overdue/non-overlap (PR #336/#338). CI pada PR tersebut tidak berarti perubahan sudah ada di `main`.
 - Bukti CI hanya membuktikan skenario otomatis yang dijalankan. Browser UAT per persona/lokasi, upgrade rehearsal dari database legacy, backup/restore, staging deploy/rollback, dan business-owner sign-off masih merupakan release gate yang belum dipenuhi.
 - Matriks legacy pada Bagian 1.4 hanya fixture/alias historis untuk kompatibilitas; bukan daftar role aktif, roster HR, atau sumber permission produksi.
+
+
+> **Catatan status:** Bagian 1.5 adalah rekonsiliasi terbatas terhadap main 29 November 2026, bukan bukti seluruh matriks role/permission/scope sudah lulus UAT. Lihat `docs/testing/UAT.md` dan `docs/IMPLEMENTATION-TRUTH-REGISTER.md` untuk release gate yang masih terbuka.
+
 ### 1.4 Legacy role labels
 
 Profil utama yang boleh disimpan di `users.role` hanya `Admin GABAH` dan `Karyawan`. IT, GA, Auditor, Humas, Sekretariat Direksi, ME Admin, dan fungsi lainnya adalah role/capability tambahan dari Dynamic RBAC. RPC/SC dan PIBC adalah lokasi/unit operasional, bukan role. Migration `048_dynamic_employee_profile_normalization.sql` menormalkan label primer lama menjadi Karyawan, mempertahankan assignment fungsi IT/GA/Auditor/Humas/Sekretariat Direksi sebagai role tambahan, dan menonaktifkan template lokasi `supply_chain`/`pibc`. Jangan mengubah akun produksi secara manual di luar migration yang ditinjau, backup, dan rollback.
