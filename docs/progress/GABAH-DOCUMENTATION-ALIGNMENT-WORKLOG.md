@@ -221,3 +221,14 @@ The next AI must read `docs/GABAH-DOCUMENTATION-CONTROL.md`, this worklog, curre
 - Issue #291: legacy SC/PIBC codes remain in the shared owner/division master as active-looking compatibility records and are still returned by `GET /api/master/divisions`; retire them for new owner/contract choices without deleting historical references.
 - Issue #293: inventory and safely retire any stale rows/table from legacy `user_sessions`; current runtime ignores the table, but existing database contents have not been audited.
 - Full endpoint-by-endpoint RBAC audit, UAT per custom role/scope, legacy database upgrade rehearsal, and production browser/proxy validation remain open.
+
+
+## Pass 9 — Remove obsolete top-level audit snapshots (29 November 2026)
+
+- Owner instruction: remove old Markdown documents that are no longer up to date and can mislead contributors.
+- Removed the superseded top-level audit/architecture snapshot reports and legacy changelog listed in this cleanup commit. Their dated findings are not current implementation evidence.
+- Retained active product, business, architecture, RBAC, implementation-truth, UAT, and governance documents.
+- Retained chronological WORKLOG documents for traceability; they are explicitly not current specifications.
+- Updated README document map and Documentation Control to stop linking/advertising deleted snapshots and to define the rule against recreating competing “current state” reports.
+- No source code, database migrations, application data, or runtime behavior changed.
+- Verification: checked that each deletion target existed on the branch before deletion; link/reference scan and CI are still required before PR approval.
