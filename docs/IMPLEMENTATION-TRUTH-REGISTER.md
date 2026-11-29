@@ -98,7 +98,7 @@ This register separates owner-approved intent from behavior actually visible in 
 
 ### Required next verification
 
-1. Run browser UAT for the PR #368 (draft, not merged): affected role users must be logged out only after a real policy change; no-op saves must not log users out; stalled module registry requests must show a retry state after 12 seconds.
+1. Run browser UAT for PR #368 (draft, not merged): affected role users must be logged out only after a real policy change; no-op saves must not log users out; stalled module registry requests must show a retry state after 12 seconds.
 2. Complete the role × menu × module × location UAT matrix with Admin GABAH/Superadmin, Karyawan, IT, GA, Auditor, Humas, Sekretariat Direksi, and ME personas, including direct URL and API negative tests.
 3. Complete UAT for PRs #358, #363, #364, #365 and loan PRs #336/#338 after integration; CI on a PR branch is not evidence that the change is in `main`.
 4. Close issue #291 only after SC/PIBC are excluded from new owner choices and contract creation while historical records remain readable; use a backed-up rehearsal database.
