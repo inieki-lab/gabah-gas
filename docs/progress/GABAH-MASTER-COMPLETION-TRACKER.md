@@ -1,4 +1,63 @@
-# GABAH Master Completion Tracker
+# CURRENT DELIVERY CONTROL — 29 November 2026
+
+> This section supersedes the dated 27 November snapshot below for programme direction and current GitHub queue facts. It is still a point-in-time snapshot; refresh before each integration decision.
+
+**Product direction:** [GABAH Product Charter](../GABAH-PRODUCT-CHARTER.md)  
+**Documentation governance:** [Documentation Control](../GABAH-DOCUMENTATION-CONTROL.md)  
+**Integration target:** `main` only. No merge/deploy without explicit owner approval.  
+**Application status:** NOT COMPLETE.  
+**Release status:** NOT APPROVED.
+
+## 1. Immediate programme priorities
+
+| Order | Gate | Priority | Work | Completion proof |
+|---|---|---|---|---|
+| 1 | G0 Control | P0 | Triage all open PRs and branches; identify duplicate, dependent, stale and unique work; establish one canonical integration queue | Branch/PR disposition register with SHAs and safe-retirement decisions |
+| 2 | G1 Identity/RBAC | P0 | Verify employee profile, role assignments, permissions, owner scopes, backend enforcement and session behavior | API/DB regression plus persona UAT: Superadmin, IT, GA, Auditor, ordinary staff, Sekdir/Humas and ME where applicable |
+| 3 | G2 Navigation | P0 | Verify every visible menu opens a real view; correct landing per persona; no blank pages or infinite loading | Sidebar-to-view contract tests and browser checks per persona |
+| 4 | G3 Workflows | P0 | Verify asset, loan/BAST, ticket/SLA/routing, maintenance, room reservation and contract flows end-to-end | UI→API→service→PostgreSQL→notification/audit tests including denied/error paths |
+| 5 | G4 Integrity/admin | P1 | Verify master data, imports, reports, numbering configuration, module lifecycle and audit trail | Migration/upgrade tests, integrity checks, authorization matrix |
+| 6 | G5 Release readiness | P1 | Security, observability, backup/restore, deployment and operational runbooks | Exact-head CI, security review, restore/deployment rehearsal and owner sign-off |
+| 7 | G6 Future | P2 | Windows/Linux endpoint inventory agent and optional integrations | Separate approved scope after G0–G5 |
+
+## 2. GitHub queue observed at review time
+
+- Open PRs observed: 50.
+- Several PRs are based on other feature branches rather than `main`; these form dependency chains and must not be treated as independent merge candidates.
+- PRs #367 and #368 overlap in the auth/module reliability area. #368 is the preferred source candidate based on the prior exact-head review; #367 must be closed as duplicate only after confirming its unique commits/docs are preserved.
+- PR #369 carries documentation alignment and this product charter. It remains separate from application-source integration.
+- Other open PRs include old work from 17–29 November. Open does not mean current, valid, or safe to merge. Every PR requires base/head/mergeability/diff/CI/test review.
+- Branch count exceeds the open-PR count; branches without PRs must be compared to `main` before retirement. Never delete a branch solely because it is old or lacks a PR.
+
+## 3. Hard blockers / known evidence gaps
+
+1. API design remains a baseline, not a verified endpoint catalogue; route-by-route auth/permission/scope reconciliation is open.
+2. Database design remains a baseline; migration-by-migration and existing-database upgrade reconciliation is open.
+3. Browser UAT across real personas is not evidenced as complete.
+4. A CI PASS on an earlier commit does not validate a newer PR head.
+5. UI menu presence is not proof of working route, API access or workflow completion.
+6. Production readiness is not established; no production deployment or data migration is authorized by this tracker.
+
+## 4. Integration discipline
+
+- One logical change = one canonical PR.
+- Dependent PRs must declare dependency/base and merge order; do not merge a child before its parent.
+- Before merge: inspect exact diff, confirm no duplicate/conflicting implementation, run exact-head CI, verify tests cover behavior, and check documentation.
+- Keep all branches with unique unmerged work until it is ported or explicitly abandoned.
+- Do not delete open PRs/branches, merge to `main`, or deploy without owner approval.
+
+## 5. Status vocabulary
+
+- **DONE** — acceptance criteria and exact-commit evidence complete.
+- **IN PROGRESS** — implementation or validation actively underway.
+- **BLOCKED** — waiting on a dependency, decision or evidence.
+- **NOT STARTED** — no verified work yet.
+- **NOT VERIFIED** — claimed or expected behavior has not been tested.
+- **HISTORICAL** — retained for traceability only; not a current status assertion.
+
+---
+
+## Historical completion evidence (27 November baseline)
 
 > **HISTORICAL SNAPSHOT — 27 November 2026.** This tracker reflects the mainline state and evidence recorded on that date. It is not a live status dashboard; re-fetch current `main`, open PRs, exact-head CI, and UAT before relying on any item as current.
 
