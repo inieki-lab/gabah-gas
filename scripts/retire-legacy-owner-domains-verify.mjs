@@ -9,7 +9,7 @@ const contracts = read('server/contracts.ts');
 const server = read('server.ts');
 const contractUi = read('src/components/modals/CreateContractModal.tsx');
 const assetOptionsRoute = server.slice(server.indexOf("app.get('/api/assets/create-options'"), server.indexOf("app.get('/api/assets/:id'"));
-const migration = read('server/migrations/051_retire_sc_pibc_owner_domains.sql');
+const migration = read('server/migrations/106_retire_legacy_owner_domains.sql');
 
 for (const code of ['SC', 'PIBC']) {
   const seed = db.match(new RegExp("\\{ code: '" + code + "',[^\\n]+\\}"));
