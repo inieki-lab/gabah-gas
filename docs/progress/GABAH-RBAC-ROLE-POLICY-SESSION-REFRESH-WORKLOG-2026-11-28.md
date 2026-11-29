@@ -129,3 +129,10 @@
 - Updated the test matcher to allow that explicit guard reset while still requiring generation increment, role-scoped state clearing, and identity assignment.
 - Test-only correction commit: `2b509e4dd35bb328f0692bd5fdcb67fd586283b8`.
 - Exact-head CI after this correction: pending; prior failed intermediate runs remain historical only.
+
+## Combined branch verification correction — 29 November 2026
+
+- The earlier exact-head CI run `46260498247` failed at `test:effective-permission-ui`. The failure was a stale source matcher for the `initAuth` restore path: the application intentionally resets `sessionExpiredHandled.current = false` before refreshing role-scoped state, but the matcher expected the generation increment as the first statement.
+- The regression matcher has since been updated to allow that explicit reset, consistent with the successful-login matcher. The prior failure must not be reported as the result for the newer branch head until a fresh exact-head run completes.
+- The branch was reopened after an unmerged closure. GitHub currently reports it as diverged from `main` (57 commits ahead, 1 behind) and mergeability is false/dirty. Do not merge; first reduce/reconcile the branch history and obtain green exact-head CI.
+- Module timeout regression, role-session invalidation regression, production build, Docker runtime smoke, and PostgreSQL integration all passed before the stale matcher stopped the remaining sequence; the full workflow is not green.
