@@ -35,8 +35,11 @@ const deleteEnd = server.indexOf("\n  });", deleteStart);
 assert.ok(deleteStart >= 0 && deleteEnd > deleteStart, 'division delete route must exist');
 assert.match(server.slice(deleteStart, deleteEnd), /code === 'SC' \|\| code === 'PIBC'[\s\S]*status\(409\)/,
   'legacy location owner records must be retained, not deleted');
-assert.match(contractUi, /row\.is_active !== false/,
-  'contract owner picker must hide inactive legacy owner domains');
+const contractOwnerPickerUsesServerScopes = contractUi.includes('gabahApi.getContractCreateOptions()')
+  && contracts.includes('division.is_active === false')
+  && contracts.includes("code === 'SC' || code === 'PIBC'");
+assert.ok(contractUi.includes('row.is_active !== false') || contractOwnerPickerUsesServerScopes,
+  'contract owner picker must hide inactive legacy owners either locally or through the scoped server endpoint');
 assert.match(assetOptionsRoute, /owner\.is_active !== false/,
   'asset owner create-options must hide inactive legacy owner domains');
 
