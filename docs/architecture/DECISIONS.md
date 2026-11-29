@@ -4,7 +4,7 @@
 **Sistem:** GABAH (*General Asset, Business & Automated Helpdesk*)  
 **Organisasi:** PT Food Station Tjipinang Jaya (Perseroda)  
 **Status:** Register keputusan arsitektur. Setiap ADR wajib menyebut status (PROPOSED/ACCEPTED/IMPLEMENTED/SUPERSEDED), tanggal, bukti implementasi, dan keputusan pengganti bila ada.  
-**Terakhir Ditinjau:** 23 November 2026 (status ADR lama direkonsiliasi bertahap; ADR-009 telah ditandai SUPERSEDED)  
+**Terakhir Ditinjau:** 29 November 2026 (ADR-006 dan ADR-007 direkonsiliasi dengan kontrak source-observed terkini; ADR-009 tetap SUPERSEDED)  
 
 ---
 
@@ -48,21 +48,23 @@
 
 ---
 
-## ADR-006: Server-Authoritative Authorization & Anti-Spoofing RBAC
+## ADR-006 (SUPERSEDED IN PART): Server-Authoritative Authentication & Authorization
 - **Konteks**: Keamanan enterprise melarang mempercayai identitas pengguna dari klaim sepihak klien (misal manipulasi header `x-user-id` atau token palsu).
-- **Keputusan**:
-  1. Identitas pengguna diverifikasi secara eksklusif melalui Bearer session token yang tersimpan di tabel `user_sessions`.
-  2. Setiap percobaan manipulasi identitas melalui header `x-user-id` yang tidak sesuai dengan token sesi langsung dibatalkan dengan HTTP `403 Forbidden` (`spoofAttempt: true`).
-  3. Menghapus celah auto-login ke akun Super Admin jika token tidak disertakan (request tanpa token menghasilkan `401 Unauthorized`).
-  4. Menegakkan pembatasan bahwa peran `Auditor` dikunci 100% read-only pada seluruh rute non-GET.
-- **Status**: Diterapkan & Aktif (`server/runtime-hardening.ts`, `server/auth.ts`).
+- **Keputusan historis**: Identitas pernah dijelaskan sebagai Bearer-only dan sesi pernah dirancang memakai tabel `user_sessions`; pembatasan read-only juga pernah ditulis khusus untuk label Auditor. Rincian itu bukan kontrak aktif.
+- **Kontrak source-observed saat ini (29 November 2026)**:
+  1. Browser SPA memakai cookie HttpOnly `gabah_session` dengan same-origin credentials; token tidak dikembalikan dalam JSON atau disimpan di browser storage.
+  2. Server juga menerima Bearer untuk klien API non-browser dan header `x-auth-token` sebagai kompatibilitas.
+  3. Sesi aktif disimpan di registry memori proses. Tabel legacy `user_sessions` tidak dipakai runtime; restart proses mengharuskan login ulang.
+  4. Cookie-based mutations wajib lolos validasi Origin same-origin; identitas dan permission tetap diverifikasi server-side.
+  5. **Policy read-only generik:** role Dynamic RBAC apa pun dapat diberi marker permission `security.read_only`; migration 049 memasang marker kompatibilitas pada template Auditor. Marker menekan seluruh permission mutasi dan hanya mempertahankan permission baca yang eksplisit/diizinkan. `isAuditorActor()` tetap terpisah untuk cakupan global-observer Auditor lama; marker read-only pada role custom tidak memperluas data visibility di luar scope eksplisit. Issue #289 tetap terbuka untuk penutupan seluruh acceptance criteria, parity seluruh endpoint, dan browser UAT.
+- **Status**: Transport/lifecycle sesi mengikuti source-observed contract di atas. Generic `security.read_only` sudah merged melalui PR #301 (merge commit `18f068bc2b0a5f5b8137abcf3bf656b3a6f934e6`; exact-head CI #45625865976 PASS). Issue #289 masih OPEN untuk verifikasi menyeluruh dan browser UAT; jangan menganggap release gate itu selesai hanya karena implementasi dan CI tersedia. Lihat `docs/architecture/API-DESIGN.md`, `docs/architecture/RBAC.md`, dan `docs/IMPLEMENTATION-TRUTH-REGISTER.md`.
 
 ---
 
 ## ADR-007 (PARTIAL / POLICY PENDING): Format Teknis Penomoran Aset
-- **Konteks**: Divisi akuntansi, logistik, dan IT membutuhkan format penomoran inventaris yang konsisten dan mencerminkan divisi pemilik serta tahun perolehan.
-- **Keputusan saat itu**: Mengimplementasikan pola teknis default `{OWNER_DIVISION}-{ASSET_CODE}-{YEAR}-{SEQUENCE}` dan menyimpan nomor Accurate ERP terpisah pada `corporate_asset_number`.
-- **Status saat ini**: **PARTIAL**. Format korporat final masih menunggu pengesahan perusahaan. Generator `AssetNumberingEngine` menggunakan counter `Map` in-memory yang disinkronkan saat boot; bukan alokasi atomik PostgreSQL dan belum aman untuk multi-instance. Lihat `docs/asset/ASSET-NUMBERING.md` dan `docs/IMPLEMENTATION-TRUTH-REGISTER.md`.
+- **Konteks**: Perusahaan membutuhkan penomoran inventaris yang konsisten, tetapi format final harus mengikuti standar korporat yang disahkan.
+- **Keputusan teknis saat ini**: PostgreSQL mode memakai reservasi sequence atomik melalui transaksi dan UPSERT pada `asset_number_sequences`; counter in-memory hanya berlaku pada jalur development file-store. Nomor Accurate ERP tetap disimpan terpisah pada `corporate_asset_number`.
+- **Status saat ini**: **IMPLEMENTED / POLICY PENDING** untuk alokasi sequence PostgreSQL; format korporat final tetap menunggu pengesahan perusahaan. Jangan menganggap pola teknis contoh sebagai standar resmi. Lihat `docs/asset/ASSET-NUMBERING.md` dan `docs/IMPLEMENTATION-TRUTH-REGISTER.md`.
 
 ---
 
