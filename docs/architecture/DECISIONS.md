@@ -56,8 +56,8 @@
   2. Server juga menerima Bearer untuk klien API non-browser dan header `x-auth-token` sebagai kompatibilitas.
   3. Sesi aktif disimpan di registry memori proses. Tabel legacy `user_sessions` tidak dipakai runtime; restart proses mengharuskan login ulang.
   4. Cookie-based mutations wajib lolos validasi Origin same-origin; identitas dan permission tetap diverifikasi server-side.
-  5. Read-only enforcement harus mengikuti policy/capability Dynamic RBAC yang efektif, bukan menganggap label Auditor sebagai satu-satunya mekanisme konfigurasi.
-- **Status**: Transport dan lifecycle sesi diverifikasi pada `server/auth.ts`, `server.ts`, `src/services/gabahApi.ts`; policy read-only masih harus dievaluasi terhadap endpoint dan custom-role UAT. Lihat `docs/architecture/API-DESIGN.md`, `docs/architecture/RBAC.md`, dan `docs/IMPLEMENTATION-TRUTH-REGISTER.md`.
+  5. **Gap implementasi yang masih terbuka:** runtime masih memiliki guard read-only yang hard-coded pada key Auditor; kebijakan read-only generik untuk role kustom belum selesai (issue #289). Jangan menyatakan enforcement ini sudah sepenuhnya digeneralisasi ke Dynamic RBAC.
+- **Status**: Transport dan lifecycle sesi diverifikasi pada `server/auth.ts`, `server.ts`, `src/services/gabahApi.ts`; policy read-only generik masih PARTIAL: guard Auditor-specific teridentifikasi pada baseline source dan generalisasi ke custom role masih dilacak pada issue #289; endpoint audit dan custom-role UAT tetap diperlukan. Lihat `docs/architecture/API-DESIGN.md`, `docs/architecture/RBAC.md`, dan `docs/IMPLEMENTATION-TRUTH-REGISTER.md`.
 
 ---
 
