@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const app = fs.readFileSync('src/App.tsx', 'utf8');
+const api = fs.readFileSync('src/services/gabahApi.ts', 'utf8');
 
 assert.doesNotMatch(app, /from '\.\/data\/mockData'/,
   'authoritative API collections must not start from mock/demo datasets');
@@ -34,4 +35,13 @@ assert.match(app, /Sebagian data belum berhasil dimuat/,
 assert.match(app, /onClick=\{\(\) => void refreshData\(\)\}/,
   'the data-loading warning must offer a working retry action');
 
-console.log('Authoritative collection loading: PASS (no demo fallback, isolated failures, explicit retry).');
+assert.match(api, /setTimeout\(\(\) => controller\.abort\(\), 15_000\)/,
+  'every standard API request must have a finite 15-second timeout');
+assert.match(api, /signal: options\.signal \|\| controller\.signal/,
+  'per-call abort signals must be preserved while standard requests receive a timeout');
+assert.match(api, /timeoutError\.code = 'REQUEST_TIMEOUT'/,
+  'API timeout must have an explicit error code for diagnosis');
+assert.match(api, /finally \{\s*clearTimeout\(timeoutId\);\s*\}/,
+  'API timeout timer must always be cleaned up');
+
+console.log('Authoritative collection loading: PASS (no demo fallback, isolated failures, visible retry, bounded API requests).');
