@@ -27,3 +27,8 @@ The contract form loaded the entire Division master and then reduced non-admin u
 - Browser UAT pending for IT-only, GA-only, multi-scope, Superadmin, and no-scope accounts.
 - Existing contract create service scope checks remain authoritative; direct API writes outside scope must still fail.
 - No contract records, owner assignments, or production data changed.
+
+
+## Additional safety boundary
+
+When a user has multiple allowed owner domains but their current employee division is not one of those owners, the form now leaves the selection blank and requires an explicit choice. A single allowed owner may be preselected; multiple scopes are never silently collapsed to the first owner. The UI regression checks this behavior. Commit: `923622ed`.
