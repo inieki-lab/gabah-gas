@@ -12,11 +12,12 @@ const selectStart = source.indexOf('value={newCategoryData.owner_division}');
 const selectEnd = source.indexOf('</select>', selectStart);
 assert.ok(selectStart >= 0 && selectEnd > selectStart, 'category owner select must exist');
 const ownerSelect = source.slice(selectStart, selectEnd);
-assert.match(ownerSelect, /option value="IT"/);
-assert.match(ownerSelect, /option value="GA"/);
 assert.match(ownerSelect, /Pilih owner domain/);
+assert.match(ownerSelect, /divisions[\\s\\S]*filter\\(owner => owner\\.is_active !== false/);
+assert.match(ownerSelect, /!\\['SC', 'PIBC', 'UNASSIGNED'\\]\\.includes/);
+assert.match(ownerSelect, /\\.map\\(owner =>/);
 assert.doesNotMatch(ownerSelect, /option value="SC"|option value="PIBC"/,
   'retired location labels SC and PIBC must not be selectable as new asset owners');
 
 console.log('PASS | new category requires explicit owner-domain selection');
-console.log('PASS | new category owner choices exclude legacy SC and PIBC location labels');
+console.log('PASS | new category owner choices follow active owner master and exclude legacy location labels');
