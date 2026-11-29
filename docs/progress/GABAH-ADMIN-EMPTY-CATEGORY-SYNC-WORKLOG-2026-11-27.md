@@ -70,3 +70,8 @@ The regression now covers this distinction in addition to the GET route, restart
 ### Resolution endpoint correction
 
 The same fallback was present in `POST /api/taxonomy/resolve`: it substituted canonical categories when the master was empty. The endpoint now returns HTTP 409 with the same actionable empty-master message instead of presenting a canonical fallback as selectable master data. Regression coverage includes this route. Commits: `bb65110b` (route), `9d2e06d4` (test).
+
+
+### Live HTTP and restart integration added
+
+Added an isolated file-store runtime scenario to the category regression. It creates a disposable snapshot with `categories: []`, boots the app with random temporary credentials, verifies authenticated GET returns `[]`, taxonomy resolve returns 409, asset creation returns 409, restarts the app, verifies the category list remains empty, then restores the original CI snapshot. The child process is awaited through shutdown before the snapshot is restored. Commits: `d672f9ab` (live scenario), `26bbbba1` (shutdown safety). This is a real HTTP/restart regression, separate from source-contract assertions; PostgreSQL empty-master integration remains a separate validation target.
