@@ -188,7 +188,7 @@
 
 ### Skenario 10: Contract Management (Domain Tersendiri) & Kategori Tiket
 1. **Kategori tiket**: ajukan tiket software license (Accurate/M365/VPN) → tercatat kategori `IT`; hardware → `IT`; fasilitas → `GA`; SC → `SC`; PIBC → `PIBC`. Tidak ada opsi License/General/Contract di form.
-2. **Create Contract** untuk GA (security), IT (maintenance firewall), SC (supplier beras), PIBC (layanan pasar) — masing-masing tersimpan dengan PIC divisi terkait.
+2. **Create Contract** untuk owner domain aktif yang telah disahkan (minimal IT dan GA) — owner harus berasal dari master aktif dan scope efektif user. RPC/SC dan PIBC tidak boleh dipilih sebagai owner baru. Pertahankan dan baca record historis berkode SC/PIBC; jangan mengubahnya lewat skenario UAT.
 3. **Dokumen kontrak**: unggah PDF/DOC/JPG yang sah, unduh kembali sebagai PIC/owner yang berwenang, dan pastikan user di luar scope menerima 404. Restart aplikasi; file harus tetap dapat diunduh. Backup database dan volume uploads harus diuji bersama.
 3. **Reminder 60/35/7 hari**: kontrak dengan end_date mendekati threshold menampilkan status WARNING/URGENT/CRITICAL beserta sisa hari; `POST /api/contracts/reminders/run` mengantre notifikasi sekali per threshold per hari.
 4. **Email & Telegram**: log pengiriman muncul di `GET /api/contracts/:id/notification-logs` dengan status JUJUR per channel: `sent` (terkirim nyata), `skipped` (provider belum dikonfigurasi — memerlukan `GABAH_SMTP_HOST`+`GABAH_SMTP_FROM` untuk email, `TELEGRAM_BOT_TOKEN` untuk Telegram; recipient divisi tanpa email/chat id juga `skipped`), atau `failed` (provider dikonfigurasi tapi gagal — host tak terjangkau, token invalid). **Tidak pernah ada status sukses palsu.** Scheduler otomatis berjalan tiap `GABAH_REMINDER_INTERVAL_MS` (default 1 jam, leader-lock `pg_try_advisory_lock(842201)` untuk multi-instance); status via `GET /api/contracts/reminders/scheduler-status` (Admin-only).
@@ -202,8 +202,8 @@
 - **Langkah Pengujian**:
   1. Login sebagai `IT` atau `GA` atau `Karyawan`. Periksa sidebar menu.
   2. Verifikasi tombol *Administration Control Panel* **tidak tampil**.
-  3. Login sebagai profil `Admin GABAH`.
-  4. Verifikasi tombol *Administration Control Panel* tampil di bagian bawah sidebar.
+  3. Login sebagai akun berprofil utama `Admin GABAH` yang memiliki assignment Superadmin aktif.
+  4. Verifikasi tombol *Administration Control Panel* tampil sesuai effective Superadmin permission; profil Admin GABAH tanpa assignment tersebut tidak boleh otomatis memperoleh hak global.
   5. Buka panel $\to$ uji tab *User Management*, *Organisasi*, *Master Data*, dan *Audit Trail*.
 - **Kriteria Lulus**: Tombol dan modal administrasi terkunci eksklusif untuk profil `Admin GABAH`.
 
@@ -305,7 +305,7 @@ Audit seluruh 10 menu Administration Control Panel menghasilkan perbaikan beriku
 - **Bukti otomatis:** PR #324, CI run `45643550850` (live organization-model HTTP regression).
 - **Status Browser UAT:** NOT RUN.
 
-### Skenario 2C: Custom Dynamic RBAC Read-Only Policy (setelah integrasi PR #301)
+### Skenario 2E: Custom Dynamic RBAC Read-Only Policy (belum terintegrasi ke main)
 - **Prasyarat:** Buat role fungsi kustom non-Auditor dan tetapkan permission `security.read_only`; berikan juga satu atau lebih permission tulis untuk memastikan policy deny-write mengalahkan grant tulis. Scope baca harus eksplisit dan terbatas. Jangan gunakan akun/DB produksi.
 - **Langkah:**
   1. Assign role tersebut kepada user uji dengan profil primer Karyawan.
@@ -316,27 +316,37 @@ Audit seluruh 10 menu Administration Control Panel menghasilkan perbaikan beriku
   6. Verifikasi logout dan tindakan baca notifikasi yang memang dikecualikan tetap berfungsi; pengecualian tidak boleh membuka mutasi lain.
   7. Cabut permission `security.read_only`, refresh sesi/policy sesuai kontrak, lalu verifikasi perilaku kembali mengikuti permission dan scope yang tersisa.
 - **Kriteria Lulus:** Custom role non-Auditor dengan grant tulis tetap tidak dapat melakukan mutasi selama marker read-only aktif; Superadmin tidak dapat dielevasi melalui kombinasi assignment; read visibility tetap mengikuti scope eksplisit; revoke berlaku lintas instance sesuai SLA refresh policy.
-- **Status Otomatis:** PASS pada CI exact-head `45643550850` (118/118; termasuk P0 live HTTP, Dynamic RBAC, dan PostgreSQL 17 integration). PR #301 sudah terintegrasi.
+- **Status implementasi `main` (29 November 2026): PARTIAL.** Enforcement read-only masih memiliki perlakuan khusus untuk role key `auditor`; custom role belum boleh dianggap otomatis read-only hanya karena diberi nama/label tertentu. Issue #289 tetap OPEN.
+- **Bukti branch:** PR #301 (`feat/dynamic-read-only-policy-capability`, head `adc706edcb038b41a35bbfb2ea429f0293777169`) memiliki CI exact-head PASS pada run `45625865976`, tetapi PR masih belum terintegrasi ke `main` dan browser UAT belum dilakukan. CI branch tidak membuktikan implementasi sudah ada di `main`.
 - **Status Browser UAT:** NOT RUN. Skenario di atas tetap harus dijalankan dengan akun persona nyata pada lingkungan UAT; hasil CI tidak menggantikan UAT.
 
 
-## 5. Status Eksekusi UAT dan Release Gate — 25 November 2026
+## 5. Status Eksekusi UAT dan Release Gate — 29 November 2026
 
-**Kode dan CI bukan bukti browser UAT.** Pada `main` setelah PR #324, pemeriksaan CI exact-head terakhir untuk perubahan aplikasi terkait lulus pada run `45643550850` (118/118). PR #321 juga lulus live HTTP notification-recipient matrix pada run `45641748515`.
+**Baseline repository:** `main` @ `9bb7fbed8b693159ef88c100e86748099f518320`. PR #366 hanya mengubah dokumentasi; tidak mengubah source code, migration, atau data aplikasi.
+
+**CI main exact-head:** PASS — run [#46212826749](https://github.com/inieki-lab/gabah-gas/actions/runs/46212826749), 120/120 steps, pada SHA `9bb7fbed8b693159ef88c100e86748099f518320`. CI ini membuktikan pemeriksaan otomatis yang dijalankan, bukan browser UAT atau kesiapan produksi.
 
 | Aktivitas | Status | Bukti / catatan |
 |---|---|---|
-| TypeScript + production build | PASS | CI exact-head #45643550850 |
-| Docker runtime smoke (Node 22 + PostgreSQL 17 + uploads volume) | PASS | CI exact-head #45643550850 |
-| PostgreSQL 17 fresh DB + persistence integration | PASS | CI exact-head #45643550850 |
-| P0 API security + regression suite | PASS | CI exact-head #45643550850 |
-| Maintenance lifecycle API regression | PASS | CI #45639035905 |
-| Notification role recipient live HTTP | PASS | CI #45641748515 |
-| Facility location malformed-input/atomicity HTTP | PASS | CI #45643550850 |
-| Browser UAT per persona (Admin GABAH, Karyawan + IT, GA, Auditor, Humas, Sekretariat Direksi, ME) | NOT RUN | Perlu akun UAT dan browser pada environment pengguna |
+| TypeScript + production build | PASS | Main CI #46212826749, 120/120 |
+| Docker runtime smoke (Node 22 + PostgreSQL 17 + uploads volume) | PASS | Main CI #46212826749 |
+| PostgreSQL 17 fresh DB + persistence integration | PASS | Main CI #46212826749 |
+| P0 API security + regression suite | PASS | Main CI #46212826749 |
+| Browser UAT per persona (Admin GABAH/Superadmin, Karyawan, IT, GA, Auditor, Humas, Sekretariat Direksi, ME) | NOT RUN | Perlu akun UAT dan browser pada environment pengguna |
+| Role × menu × module × location matrix | NOT RUN | Uji tiap user/role tambahan, lokasi, direct URL, dan API |
+| Custom Dynamic RBAC read-only | PARTIAL / NOT IN MAIN | Issue #289 open; PR #301 branch CI pass, belum terintegrasi; browser UAT belum dilakukan |
+| Role permission/scope change session invalidation | IN PROGRESS | Combined PR #362; exact-head CI pending; browser UAT wajib |
+| Stalled module-status request timeout/retry | IN PROGRESS | Combined PR #362; exact-head CI pending; browser UAT wajib |
+| Ticket category filter by effective function | CI PASS / UAT PENDING | PR #363, exact-head CI #46130153397; belum merged |
+| GA Software & SaaS menu boundary | CI PASS / UAT PENDING | PR #364, exact-head CI #46131411374; belum merged |
+| Multi-role owner-scope union | CI PASS / UAT PENDING | PR #365, exact-head CI #46166326847; belum merged |
+| Loan overdue/non-overlap schedule collision | CI PASS / UAT PENDING | PR #336/#338, stacked; no production DB touched |
 | Upgrade rehearsal dari salinan database lama | NOT RUN | Jangan jalankan pada database produksi |
 | Backup dan restore terverifikasi | NOT RUN | Perlu bukti restore, bukan hanya backup job |
 | Staging deployment + rollback rehearsal | NOT RUN | Perlu environment staging |
 | Business-owner sign-off | PENDING | Wajib sebelum go-live |
 
-**Keputusan:** GABAH belum boleh dinyatakan production-ready hanya berdasarkan CI. Selesaikan seluruh aktivitas NOT RUN/PENDING, rekam tanggal, pelaksana, exact SHA, dan bukti hasil pada tabel ini sebelum persetujuan go-live.
+**Aturan interpretasi:** PR dengan CI PASS tetapi belum merged tidak boleh dicatat sebagai implementasi `main`. Browser UAT, upgrade rehearsal, backup/restore, staging rollback, dan persetujuan pemilik proses tetap merupakan release gate.
+
+**Keputusan:** GABAH belum boleh dinyatakan production-ready. Catat tanggal, pelaksana, exact SHA, persona, lokasi, skenario, dan bukti hasil setiap UAT sebelum persetujuan go-live.
