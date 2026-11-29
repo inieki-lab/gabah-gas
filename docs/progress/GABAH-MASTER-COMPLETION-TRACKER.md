@@ -22,9 +22,9 @@
 
 ## 2. GitHub queue observed at review time
 
-- Open PRs observed: 50.
+- Open PRs at initial review: 50; after safely closing superseded PRs #361 and #367: **43 open PRs** at latest inventory.
 - Several PRs are based on other feature branches rather than `main`; these form dependency chains and must not be treated as independent merge candidates.
-- PRs #367 and #368 overlap in the auth/module reliability area. #368 is the preferred source candidate based on the prior exact-head review; #367 must be closed as duplicate only after confirming its unique commits/docs are preserved.
+- PR #367 was closed as superseded by #368; its documentation changes are reconciled in #369. PR #361 was also closed as superseded by #368. Their branches remain retained because the available GitHub connection does not expose safe branch deletion.
 - PR #369 carries documentation alignment and this product charter. It remains separate from application-source integration.
 - Other open PRs include old work from 17–29 November. Open does not mean current, valid, or safe to merge. Every PR requires base/head/mergeability/diff/CI/test review.
 - Branch count exceeds the open-PR count; branches without PRs must be compared to `main` before retirement. Never delete a branch solely because it is old or lacks a PR.
