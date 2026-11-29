@@ -77,3 +77,12 @@
 - The timeout fix originally tracked by PR #361 was combined with session-refresh work in PR #362, then moved without code loss to draft PR #367 after the final regression matcher correction.
 - Current integration target: PR #367, branch `fix/auth-modules-session-timeout-2026-11-29`. Exact-head CI is not yet verified; the failed intermediate CI run #46260090594 predates the corrected matcher and must not be reported as the current result.
 - Browser UAT for stalled `/api/modules` timeout/retry and session-expiry behavior remains pending.
+
+## Current integration snapshot — 29 November 2026
+
+- **Branch:** `fix/auth-modules-session-timeout-2026-11-29`
+- **PR:** #367 (open, draft): https://github.com/inieki-lab/gabah-gas/pull/367
+- **Source snapshot before this final worklog entry:** `33f3dbd711219f2a1b9b42820dd215efb5bc5a9d`.
+- **Manual source-contract spot check:** 8/8 targeted checks passed, including 12-second timeout, AbortSignal propagation, fail-closed state, visible retry, and 401 handling.
+- **Exact-head CI:** NOT VERIFIED; no check run is attached to the current PR #367 head. Failed runs on PR #362 were on intermediate commits and their stale assertions have been corrected.
+- **Browser UAT:** NOT RUN. Verify a stalled `/api/modules` request displays the retry state after 12 seconds, then recovers after the endpoint is restored.
