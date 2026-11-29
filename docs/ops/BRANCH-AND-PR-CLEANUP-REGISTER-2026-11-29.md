@@ -11,8 +11,8 @@
 
 - Branches returned: **392** across 100 + 100 + 100 + 92 entries per page (page 4 checked for remainder).
 - Open PRs after the 30 November refresh: **48**.
-- Open PRs targeting `main`: **27`.
-- Open PRs targeting another feature branch: **21`.
+- Open PRs targeting `main`: **27**.
+- Open PRs targeting another feature branch: **21**.
 - The detailed all-open-PR table below is the 29 November base snapshot; see the 30 November delta section for PRs #370–#374 and refreshed heads.
 - Default integration branch: `main`.
 - This scale is not healthy for a project of this size. The team must stop creating parallel branches without a dependency plan.
