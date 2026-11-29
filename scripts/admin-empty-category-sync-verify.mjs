@@ -36,6 +36,18 @@ assert.match(persistence, /if \(Array\.isArray\(state\.categories\)\) db\.catego
 assert.doesNotMatch(persistence, /if \(Array\.isArray\(state\.categories\) && state\.categories\.length > 0\)/,
   'empty persisted category master must not be ignored in favor of the bootstrap seed');
 
+const taxonomy = fs.readFileSync(new URL('../server/taxonomy.ts', import.meta.url), 'utf8');
+const normalizerStart = taxonomy.indexOf('export function normalizeCategoryMaster(');
+const normalizerEnd = taxonomy.indexOf('export const CANONICAL_TAXONOMY', normalizerStart);
+assert.ok(normalizerStart >= 0 && normalizerEnd > normalizerStart, 'category master normalizer must exist');
+const normalizer = taxonomy.slice(normalizerStart, normalizerEnd);
+assert.match(normalizer, /if \(!Array\.isArray\(list\)\) return CANONICAL_TAXONOMY/,
+  'only missing/non-array legacy state may use bootstrap fallback');
+assert.match(normalizer, /return out;/,
+  'an explicit empty array must remain empty after normalization');
+assert.doesNotMatch(normalizer, /out\.length > 0 \? out : CANONICAL_TAXONOMY/,
+  'normalization must not repopulate an explicitly empty master');
+
 console.log('PASS | category API returns [] when the authoritative master is empty');
 console.log('PASS | explicitly empty category master survives persistence hydration');
 
@@ -52,3 +64,5 @@ assert.doesNotMatch(createAsset, /categoryCatalog = [\s\S]{0,180}CANONICAL_TAXON
   'asset creation must not resurrect canonical categories after an intentional empty master');
 
 console.log('PASS | new asset API fails closed when the authoritative category master is empty');
+
+console.log('PASS | category normalizer distinguishes missing legacy state from explicit empty master');
