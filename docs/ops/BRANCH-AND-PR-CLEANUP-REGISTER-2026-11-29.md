@@ -33,7 +33,7 @@
 | PR #367 | CLOSED as duplicate/superseded | Shared source/test changes consolidated into #368; docs reconciled in #369. PR remains unmerged; original branch retained for traceability. |
 | PR #361 | CLOSED as superseded | Its module timeout implementation/test is included in #368; #368 also adds role-session refresh. Original branch retained for traceability. |
 | PR #368 | KEEP as canonical source candidate | Targets `main`, 10 files, exact-head CI PASS 123/123 on `af6a56fb`; browser UAT remains NOT RUN and process-local session limitation remains. |
-| PR #369 | KEEP as canonical documentation alignment | Targets `main`; carries this charter and documentation governance. Exact-head CI PASS 120/120 on `b82035c0`; current tracker update is being validated in this PR. |
+| PR #369 | KEEP as canonical documentation alignment | Targets `main`; carries this charter and documentation governance. Exact-head CI PASS 120/120 on `449892c1`; this tracker refresh is a new commit and requires another exact-head CI. |
 
 Closing a PR does not delete its branch or erase its history.
 
@@ -90,8 +90,8 @@ Closing a PR does not delete its branch or erase its history.
 | PR | Head branch | Head SHA | Base branch | Status | Exact-head CI | Notes |
 |---:|---|---|---|---|---|---|
 | #370 | `fix/ga-readonly-permission-frontend-2026-11-29` | `8da66816` | main | Draft | #46321092327 — SUCCESS 120/120 | Read-only persona frontend enforcement; browser UAT pending |
-| #371 | `fix/retire-sc-pibc-owner-domains` | `8b879e02` | #347 parent branch | Draft | #46323279974 — SUCCESS 124/124 | SC/PIBC legacy owner domains inactive; historical records preserved |
-| #372 | `fix/contract-owner-options-effective-scopes` | `f6ac3eab` | #371 | Draft | #46323372362 — SUCCESS 125/125 | Contract owner choices use union of effective scopes; multi-scope PostgreSQL test passes |
+| #371 | `fix/retire-sc-pibc-owner-domains` | `213f106b` | #347 parent branch | Draft | #46325228148 — SUCCESS 124/124 | SC/PIBC owner domains inactive; RPC employee still sees IT loan pool asset |
+| #372 | `fix/contract-owner-options-effective-scopes` | `42f0665d` | #371 | Draft | #46325267305 — SUCCESS 125/125 | Contract owner choices use union of effective scopes; multi-scope PostgreSQL test passes |
 | #373 | `fix/legacy-user-sessions-inventory` | `9fc52344` | main | Draft | #46324656801 — SUCCESS 121/121 | Safe aggregate-only inventory; production inventory and owner approval pending |
 | #374 | `test/rpc-borrower-it-pool-loan-flow` | `00676d39` | #338 | Draft | #46324553499 — SUCCESS 121/121 | RPC borrower → IT MacBook request/approval/non-overlap/overlap PostgreSQL flow |
 
