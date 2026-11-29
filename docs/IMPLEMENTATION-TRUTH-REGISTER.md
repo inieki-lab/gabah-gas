@@ -2,7 +2,9 @@
 
 **Baseline reviewed:** `main` at `57b69b3` (PR #264 merge)  
 **Review date:** 24 November 2026  
-**Status:** Source-inspection snapshot with linked CI evidence; not a production-readiness approval.
+**Status:** Historical source-inspection snapshot with linked CI evidence; not a production-readiness approval. The 24 November baseline is not current main status. Revalidate every claim against the current commit before relying on it.
+
+> **Current documentation audit:** See [Vibecoding Standard Audit — 29 November 2026](./audits/VIBECODING-STANDARD-AUDIT-2026-11-29.md) for the repository inventory, document mapping, stale-baseline findings, open PR conflicts, and remaining reconciliation work. This pointer does not upgrade historical findings to current implementation evidence.
 
 This register separates owner-approved intent from behavior actually visible in the source. “IMPLEMENTED” below means the relevant code path was found by inspection only; it does not mean integration/UAT has passed.
 
