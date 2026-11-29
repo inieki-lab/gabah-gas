@@ -236,6 +236,14 @@ async function main() {
     mig.on('error', e => console.error('[pg ledger async error]', e.message));
     await mig.connect();
 
+    // Legacy session table is schema-only; inventory aggregates never select token values.
+    const legacySessionTable = await mig.query(
+      "SELECT to_regclass('public.user_sessions') IS NOT NULL AS table_exists",
+    );
+    record('Migration 002 legacy user_sessions table exists only as historical schema',
+      'table_exists=true', String(legacySessionTable.rows[0]?.table_exists),
+      legacySessionTable.rows[0]?.table_exists === true);
+
     // ---------- Last active Superadmin guard: cross-connection race regression ----------
     // The test database is isolated for this run. Snapshot and restore every
     // existing Superadmin assignment so the fixture never leaks into later tests.
@@ -773,6 +781,13 @@ async function main() {
     record('admin login sets HttpOnly SameSite gabah_session cookie', 'Set-Cookie + HttpOnly + SameSite', adminLogin.setCookie ? 'cookie present (value redacted)' : '(missing)', /gabah_session=/.test(adminLogin.setCookie) && /HttpOnly/i.test(adminLogin.setCookie) && /SameSite=/i.test(adminLogin.setCookie) && /Max-Age=604800/i.test(adminLogin.setCookie));
     const adminMe = await req(base, 'GET', '/api/auth/me', { token: adminToken });
     record('admin cookie restores a valid session', '200 + identity', 'HTTP ' + adminMe.status, adminMe.status === 200 && Boolean(adminMe.json?.data?.id));
+
+    const legacySessionRowsAfterLogin = await mig.query(
+      'SELECT COUNT(*)::int AS row_count FROM user_sessions',
+    );
+    record('Current cookie login does not persist bearer/session tokens to legacy user_sessions',
+      '0 rows', String(legacySessionRowsAfterLogin.rows[0]?.row_count),
+      legacySessionRowsAfterLogin.rows[0]?.row_count === 0);
 
     const itToken = { cookie: '' };
     const itLogin = await req(base, 'POST', '/api/auth/login', { body: { email: IT_EMAIL, password: USER_PASS }, token: itToken });
