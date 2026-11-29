@@ -35,3 +35,11 @@ The business model treats RPC/SC and PIBC as office/operational locations, not a
 - PostgreSQL fresh-install/upgrade migration test must verify SC/PIBC master rows are inactive and historical rows remain present.
 - Browser UAT pending: Superadmin sees legacy rows as inactive/history; new asset and contract forms do not offer SC/PIBC; direct API requests are rejected; existing historical records remain readable.
 - Do not merge before exact-head CI, disposable PostgreSQL verification, and owner approval.
+
+
+## CI findings and regression fixture reconciliation
+
+- Initial production image smoke exposed that `asset_categories` stores owner through `owner_division_id`, not a text `owner_division` column. Migration 051 and the PostgreSQL regression query were corrected to join `divisions.id` (commits `cd93bfe9`, `648afd0b`, static assertion `4a5db227`).
+- The next run applied migration 051 and passed the CR-04/CR-05 PostgreSQL/API integration, including retained legacy asset/contract visibility and 409 guards. It then failed in the older T2B-1 fixture because it used inactive SC-owned category `MSN` to create a GA asset.
+- Updated that fixture to use active GA category `INV-P` for the GA owner/unit test and the SC/PIBC owner-rejection probes (commit `c8f24301`). This aligns the test data with the new owner taxonomy rather than weakening the policy.
+- New exact-head CI after the fixture correction is pending. The previous failed run is retained as evidence; do not mark the PR green until the new run completes.
