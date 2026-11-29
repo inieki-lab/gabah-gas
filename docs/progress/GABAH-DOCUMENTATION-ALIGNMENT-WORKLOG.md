@@ -254,3 +254,5 @@ The next AI must read `docs/GABAH-DOCUMENTATION-CONTROL.md`, this worklog, curre
 - Also corrected the obsolete UAT contract-owner scenario: RPC/SC and PIBC are locations, not new contract owner domains; historical records must remain readable.
 - This pass supersedes the 25 November statement in Pass 4 that read-only was still hard-coded. Historical pass notes remain chronological and are not current specifications.
 - Full Markdown link validation remains NOT RUN; browser UAT, migration rehearsal, backup/restore, staging rollback, and business sign-off remain release gates.
+- Further reconciliation in the same pass updated `docs/architecture/RBAC.md` to describe the generic `security.read_only` marker and current open-PR status, and `docs/product/BUSINESS-RULES.md` to distinguish active contract owner domains from legacy SC/PIBC location codes.
+- Updated the UAT ticket-category test to IT/GA/ME for new tickets; SC/PIBC remain readable only for historical tickets. Contract UAT now uses active owner-master domains and rejects new SC/PIBC owner choices.
