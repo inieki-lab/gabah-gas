@@ -88,7 +88,7 @@ export const CreateContractModal: React.FC<CreateContractModalProps> = ({ isOpen
         const currentOwner = ownDivision.trim().toUpperCase();
         const selectedOwner = options.some(option => option.code === currentOwner)
           ? currentOwner
-          : options[0]?.code || '';
+          : options.length === 1 ? options[0].code : '';
         setOwnerDivision(selectedOwner);
         if (options.length === 0) setOwnerDomainsError('Tidak ada owner domain yang sesuai dengan permission dan scope kontrak akun ini.');
       })
@@ -206,7 +206,7 @@ export const CreateContractModal: React.FC<CreateContractModalProps> = ({ isOpen
             <div className="space-y-1">
               <label className="font-bold text-slate-700">Owner Domain Kontrak *</label>
               <select value={ownerDivision} onChange={e => setOwnerDivision(e.target.value)}
-                disabled={!isAdmin || ownerDomainsLoading || ownerDomains.length === 0}
+                disabled={ownerDomainsLoading || ownerDomains.length <= 1}
                 className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-emerald-500 disabled:bg-slate-100">
                 <option value="">{ownerDomainsLoading ? 'Memuat owner domain...' : 'Pilih owner domain aktif'}</option>
                 {ownerDomains.map(option => (
@@ -217,7 +217,7 @@ export const CreateContractModal: React.FC<CreateContractModalProps> = ({ isOpen
               </select>
               {ownerDomainsError && <p className="text-xs text-amber-700 mt-1">{ownerDomainsError}</p>}
               <p className="text-[11px] text-slate-500 mt-1">Pilihan berasal dari master owner aktif. RPC/PIBC adalah lokasi, bukan owner kontrak otomatis.</p>
-              {!isAdmin && <p className="text-[10px] text-slate-400">Non-admin hanya dapat mendaftarkan kontrak untuk divisinya sendiri.</p>}
+              <p className="text-[10px] text-slate-400">Daftar pilihan dibatasi oleh permission dan scope owner efektif akun ini.</p>
             </div>
             <div className="space-y-1">
               <label className="font-bold text-slate-700">PIC Kontrak *</label>
