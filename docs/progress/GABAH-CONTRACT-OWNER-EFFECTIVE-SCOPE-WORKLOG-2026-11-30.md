@@ -52,3 +52,8 @@ Parent PR #371 now reuses the already-existing migration 106 (which correctly up
 ### Product/API documentation aligned
 
 Added `GET /api/contracts/create-options` to API Design and specified that contract owner choices use the union of active effective `contracts` division scopes, not only `currentUser.division`, in the Contract Management requirements. Commit references: API Design `8ad86166`; requirements `dd87a65a`.
+
+
+### Parent SC/RPC borrower visibility gate
+
+Parent PR #371 added a PostgreSQL regression proving that the legacy SC user at `OFF-RPC` remains a Karyawan and can still see the IT-owned loan-pool MacBook `IT-HLT-2026-0002` after SC/PIBC owner-domain retirement. Parent exact-head CI run #4188 is pending. This protects the location-vs-owner distinction while the contract-owner options endpoint remains scoped to active contract owner domains.
