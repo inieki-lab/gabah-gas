@@ -27,7 +27,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import pg from 'pg';
 import net from 'node:net';
 
@@ -235,6 +235,32 @@ async function main() {
     const mig = new pg.Client({ connectionString: TEST_DB_URL });
     mig.on('error', e => console.error('[pg ledger async error]', e.message));
     await mig.connect();
+
+    // Legacy session table is schema-only; inventory aggregates never select token values.
+    const legacySessionTable = await mig.query(
+      "SELECT to_regclass('public.user_sessions') IS NOT NULL AS table_exists",
+    );
+    record('Migration 002 legacy user_sessions table exists only as historical schema',
+      'table_exists=true', String(legacySessionTable.rows[0]?.table_exists),
+      legacySessionTable.rows[0]?.table_exists === true);
+
+    const legacyInventoryOutput = execFileSync(
+      process.execPath,
+      ['scripts/legacy-user-sessions-inventory.mjs'],
+      {
+        encoding: 'utf8',
+        env: { ...process.env, GABAH_INVENTORY_DATABASE_URL: TEST_DB_URL },
+        timeout: 15000,
+      },
+    );
+    const legacyInventory = JSON.parse(legacyInventoryOutput);
+    record('Read-only legacy session inventory runs against disposable PostgreSQL',
+      'recognized table; 0 rows; no token values read',
+      `table=${legacyInventory.table_exists}; rows=${legacyInventory.row_count}; token_read=${legacyInventory.token_values_read}; mutated=${legacyInventory.database_mutated}`,
+      legacyInventory.table_exists === true
+        && legacyInventory.row_count === 0
+        && legacyInventory.token_values_read === false
+        && legacyInventory.database_mutated === false);
 
     // ---------- Last active Superadmin guard: cross-connection race regression ----------
     // The test database is isolated for this run. Snapshot and restore every
@@ -773,6 +799,20 @@ async function main() {
     record('admin login sets HttpOnly SameSite gabah_session cookie', 'Set-Cookie + HttpOnly + SameSite', adminLogin.setCookie ? 'cookie present (value redacted)' : '(missing)', /gabah_session=/.test(adminLogin.setCookie) && /HttpOnly/i.test(adminLogin.setCookie) && /SameSite=/i.test(adminLogin.setCookie) && /Max-Age=604800/i.test(adminLogin.setCookie));
     const adminMe = await req(base, 'GET', '/api/auth/me', { token: adminToken });
     record('admin cookie restores a valid session', '200 + identity', 'HTTP ' + adminMe.status, adminMe.status === 200 && Boolean(adminMe.json?.data?.id));
+
+    const postLoginSessionAudit = new pg.Client({ connectionString: TEST_DB_URL, connectionTimeoutMillis: 5000 });
+    await postLoginSessionAudit.connect();
+    let legacySessionRowsAfterLogin;
+    try {
+      legacySessionRowsAfterLogin = await postLoginSessionAudit.query(
+        'SELECT COUNT(*)::int AS row_count FROM user_sessions',
+      );
+    } finally {
+      await postLoginSessionAudit.end();
+    }
+    record('Current cookie login does not persist bearer/session tokens to legacy user_sessions',
+      '0 rows', String(legacySessionRowsAfterLogin.rows[0]?.row_count),
+      legacySessionRowsAfterLogin.rows[0]?.row_count === 0);
 
     const itToken = { cookie: '' };
     const itLogin = await req(base, 'POST', '/api/auth/login', { body: { email: IT_EMAIL, password: USER_PASS }, token: itToken });

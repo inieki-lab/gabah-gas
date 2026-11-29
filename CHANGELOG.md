@@ -1,3 +1,9 @@
+## [2026-11-30] — Legacy session inventory safety
+
+- Add a read-only aggregate inventory command for the legacy `user_sessions` table, requiring an explicit isolated backup/restore rehearsal database and never selecting token values.
+- Add source-contract and PostgreSQL login tests proving the current runtime does not read/write the legacy table or persist new login sessions there.
+- Keep the table and any existing rows untouched; production inventory, cleanup, and table removal remain gated by backup/restore rehearsal, rollback review, and owner approval.
+
 ## [2026-11-25] — Preserve loan request form on API failure and forward borrower contact
 - Keep the loan request modal open until the parent receives a successful API response; validation, network, or persistence errors no longer discard the user's form context.
 - Disable repeated submission while the asynchronous request is pending to prevent duplicate requests.
