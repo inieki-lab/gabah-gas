@@ -800,9 +800,16 @@ async function main() {
     const adminMe = await req(base, 'GET', '/api/auth/me', { token: adminToken });
     record('admin cookie restores a valid session', '200 + identity', 'HTTP ' + adminMe.status, adminMe.status === 200 && Boolean(adminMe.json?.data?.id));
 
-    const legacySessionRowsAfterLogin = await mig.query(
-      'SELECT COUNT(*)::int AS row_count FROM user_sessions',
-    );
+    const postLoginSessionAudit = new pg.Client({ connectionString: TEST_DB_URL, connectionTimeoutMillis: 5000 });
+    await postLoginSessionAudit.connect();
+    let legacySessionRowsAfterLogin;
+    try {
+      legacySessionRowsAfterLogin = await postLoginSessionAudit.query(
+        'SELECT COUNT(*)::int AS row_count FROM user_sessions',
+      );
+    } finally {
+      await postLoginSessionAudit.end();
+    }
     record('Current cookie login does not persist bearer/session tokens to legacy user_sessions',
       '0 rows', String(legacySessionRowsAfterLogin.rows[0]?.row_count),
       legacySessionRowsAfterLogin.rows[0]?.row_count === 0);
