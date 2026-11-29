@@ -236,7 +236,7 @@ The next AI must read `docs/GABAH-DOCUMENTATION-CONTROL.md`, this worklog, curre
 
 ## Pass 10 — Cross-check remaining Markdown inventory (29 November 2026)
 
-- Audited the 43 Markdown files remaining on the cleanup branch, including product, rules, architecture, RBAC, database, API, security, testing, operations, reports, and chronological worklogs.
+- Audited the 47 Markdown files remaining on the cleanup branch, including product, rules, architecture, RBAC, database, API, security, testing, operations, reports, and chronological worklogs.
 - Deleted two additional obsolete snapshot reports: `docs/GABAH-FIXES-AND-RECOMMENDATIONS.md` (29 September 2026, nine-primary-role assumptions and superseded loan findings) and `docs/reports/PHASE-1-RBAC-LOAN-REPAIR-REPORT.md` (initial failing test snapshot superseded by subsequent repair/CI evidence). Neither file is referenced by active product specifications or the README.
 - Reconciled ADR-006: removed the obsolete Bearer-only / persistent-`user_sessions` contract and Auditor-label-only read-only claim; documented the current HttpOnly browser cookie, non-browser Bearer compatibility, memory-only active sessions, Origin validation, and Dynamic RBAC policy boundary.
 - Reconciled ADR-007: PostgreSQL asset-number allocation is atomic via transaction/UPSERT; in-memory counter is limited to development file-store. Corporate numbering format remains pending approval.
