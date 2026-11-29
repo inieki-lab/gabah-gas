@@ -108,7 +108,7 @@ Setiap perubahan harus memeriksa route, domain service, policy, persistence/migr
 
 | Peran | Nama Pegawai | Email Kanonikal | Password | Divisi & Jabatan |
 |:---|:---|:---|:---|:---|
-| **Admin GABAH** | Budi Santoso | `admin@foodstation.co.id` | `<INITIAL_ADMIN_PASSWORD>` | IT / Super Administrator |
+| **Admin GABAH** | Budi Santoso | `admin@foodstation.co.id` | `<INITIAL_ADMIN_PASSWORD>` | IT / assignment Superadmin aktif melalui Dynamic RBAC |
 | **Karyawan + role IT** | Dani Setiawan | `it.support@foodstation.co.id` | `<INITIAL_USER_PASSWORD>` | IT / IT Technical Support |
 | **Karyawan + role GA** | Siti Rahmawati | `ga@foodstation.co.id` | `<INITIAL_USER_PASSWORD>` | GA / General Affairs & Sarpras |
 | **Karyawan + role Sekretariat Direksi** | Dewi Anggraini, S.Sos | `sekretariat.direksi@foodstation.co.id` | `<INITIAL_USER_PASSWORD>` | GA / Staf Sekretariat Direksi |
