@@ -221,3 +221,36 @@ The next AI must read `docs/GABAH-DOCUMENTATION-CONTROL.md`, this worklog, curre
 - Issue #291: legacy SC/PIBC codes remain in the shared owner/division master as active-looking compatibility records and are still returned by `GET /api/master/divisions`; retire them for new owner/contract choices without deleting historical references.
 - Issue #293: inventory and safely retire any stale rows/table from legacy `user_sessions`; current runtime ignores the table, but existing database contents have not been audited.
 - Full endpoint-by-endpoint RBAC audit, UAT per custom role/scope, legacy database upgrade rehearsal, and production browser/proxy validation remain open.
+
+
+## Pass 9 — Remove obsolete top-level audit snapshots (29 November 2026)
+
+- Owner instruction: remove old Markdown documents that are no longer up to date and can mislead contributors.
+- Removed the superseded top-level audit/architecture snapshot reports and legacy changelog listed in this cleanup commit. Their dated findings are not current implementation evidence.
+- Retained active product, business, architecture, RBAC, implementation-truth, UAT, and governance documents.
+- Retained chronological WORKLOG documents for traceability; they are explicitly not current specifications.
+- Updated README document map and Documentation Control to stop linking/advertising deleted snapshots and to define the rule against recreating competing “current state” reports.
+- No source code, database migrations, application data, or runtime behavior changed.
+- Verification: checked that each deletion target existed on the branch before deletion; link/reference scan and CI are still required before PR approval.
+
+
+## Pass 10 — Cross-check remaining Markdown inventory (29 November 2026)
+
+- Audited the 47 Markdown files remaining on the cleanup branch, including product, rules, architecture, RBAC, database, API, security, testing, operations, reports, and chronological worklogs.
+- Deleted two additional obsolete snapshot reports: `docs/GABAH-FIXES-AND-RECOMMENDATIONS.md` (29 September 2026, nine-primary-role assumptions and superseded loan findings) and `docs/reports/PHASE-1-RBAC-LOAN-REPAIR-REPORT.md` (initial failing test snapshot superseded by subsequent repair/CI evidence). Neither file is referenced by active product specifications or the README.
+- Reconciled ADR-006: removed the obsolete Bearer-only / persistent-`user_sessions` contract and Auditor-label-only read-only claim; documented the current HttpOnly browser cookie, non-browser Bearer compatibility, memory-only active sessions, Origin validation, and Dynamic RBAC policy boundary.
+- Reconciled ADR-007: PostgreSQL asset-number allocation is atomic via transaction/UPSERT; in-memory counter is limited to development file-store. Corporate numbering format remains pending approval.
+- Marked the October UAT verification appendix and November 23 browser-storage review as historical source/test snapshots, not current pass/fail status. Marked the 27 November completion tracker as a dated snapshot.
+- Cleaned the documentation authority table (removed duplicate WORKLOG row and classified CHANGELOG as chronological history). Added an explicit note that legacy `user_sessions` is schema-only and unused by runtime in the architecture diagram.
+- Preserved active project context, PRD, business rules, requirements, RBAC, implementation truth, current audit addendum, UAT plans, and chronological worklogs. No business policy, source code, migration, or application data changed.
+- Verification: exact-head CI #4048 passed on pre-cross-check head `2994d533`; the additional edits/deletions in this pass require a new exact-head CI run. Markdown-link scan remains not run.
+
+## Pass 11 — Correct stale read-only status and current UAT release gate (29 November 2026)
+
+- A cross-check after PR #366 found that active `docs/architecture/DECISIONS.md`, `docs/testing/UAT.md`, and `docs/IMPLEMENTATION-TRUTH-REGISTER.md` still described generic Dynamic RBAC read-only as not implemented, even though PR #301 had already merged.
+- Verified current `main` source: migration 049 seeds `security.read_only` for the legacy Auditor template; `server/rbac-policy.ts` resolves the marker for any assigned role, filters effective permissions, suppresses Superadmin elevation, and keeps `isAuditorActor()` separate for legacy global-observer visibility. `server.ts` and `server/runtime-hardening.ts` enforce deny-write while preserving explicit scoped reads.
+- Corrected the active ADR, UAT scenario, and implementation truth register. PR #301 merge commit is `18f068bc2b0a5f5b8137abcf3bf656b3a6f934e6`; exact-head CI #45625865976 passed. Issue #289 remains open for full acceptance criteria, endpoint parity, upgrade/fresh DB rehearsal, and browser UAT—not because the feature is absent from main.
+- Updated UAT release gate to current `main` SHA `9bb7fbed8b693159ef88c100e86748099f518320` and exact-main CI #46212826749 (120/120). Explicitly separated merged-main features from open-PR-only work.
+- Also corrected the obsolete UAT contract-owner scenario: RPC/SC and PIBC are locations, not new contract owner domains; historical records must remain readable.
+- This pass supersedes the 25 November statement in Pass 4 that read-only was still hard-coded. Historical pass notes remain chronological and are not current specifications.
+- Full Markdown link validation remains NOT RUN; browser UAT, migration rehearsal, backup/restore, staging rollback, and business sign-off remain release gates.
