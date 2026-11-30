@@ -129,3 +129,46 @@ Jangan tampilkan menu manajemen aset, vendor, kontrak, laporan, atau administras
 ## 8. Batas klaim
 
 Dokumen ini adalah inventaris source dan rekomendasi awal, bukan bukti semua menu berfungsi, aplikasi eksternal sudah terintegrasi, atau semua role telah diuji. Status implementasi dan hasil tes harus dicatat terpisah berdasarkan commit dan CI/UAT yang benar-benar dijalankan.
+
+
+## 9. Inventaris Administration Control Panel
+
+Inspeksi `AdministrationModal.tsx` menemukan **12 section aktual** (bukan 10 seperti deskripsi ringkas di sidebar). Section dan keputusan awal:
+
+| Section | Isi/fungsi | Keputusan |
+|---|---|---|
+| Pengguna | Akun pegawai, status, unit/lokasi, assignment role | **Wajib pertahankan** |
+| Role & Hak Akses | Dynamic RBAC, permission, scope, role assignment | **Wajib pertahankan** |
+| Owner Domain | Master fungsi pemilik aset dan unit terkait | **Wajib pertahankan** |
+| Struktur Pegawai | Jabatan/level, unit organisasi, lokasi kantor | **Wajib pertahankan** |
+| Referensi Aset & Layanan | Kategori aset, lokasi fasilitas, parameter form layanan | **Pertahankan, bersihkan referensi layanan eksternal** |
+| Penomoran Aset | Aturan format dan sequence nomor | **Wajib pertahankan**; sumber aturan harus dipastikan persisten |
+| Aturan Notifikasi | Saat ini mencakup garansi, overdue loan, dan SLA tiket | **Pertahankan, hapus aturan tiket internal setelah cutover** |
+| Riwayat Aktivitas | Audit log | **Wajib pertahankan** |
+| Pengaturan Sistem | Identitas perusahaan, PSAK, SLA, retensi | **Pertahankan, rapikan parameter yang tidak lagi digunakan** |
+| Ekspor & Rekonsiliasi | Ekspor dan pemeriksaan konsistensi data | **Wajib pertahankan**; bukan pengganti backup |
+| Kesehatan Sistem | Pemeriksaan API/runtime | **Wajib pertahankan** untuk admin |
+| Siklus Hidup Modul | Aktif/nonaktif modul dan histori | **Wajib pertahankan**; registry harus mengikuti scope produk baru |
+
+### Temuan konsistensi Administration yang harus dibenahi
+
+- Label sidebar menyebut “10 Sub-Modul”, sedangkan source aktual memuat 12 section. Label harus disesuaikan.
+- Panel Referensi Aset & Layanan masih memuat parameter layanan; audit field harus membedakan master aset yang tetap digunakan dan master tiket/meeting yang akan dipensiunkan.
+- Aturan Notifikasi masih memuat “SLA Breach Warning Tiket Helpdesk”. Aturan tersebut tidak boleh tetap aktif sebagai workflow GABAH setelah tiket dipindahkan ke aplikasi resmi, kecuali ada integrasi resmi yang disepakati.
+- Panel pemeriksaan konsistensi masih menampilkan orphan ticket sebagai temuan. Histori tiket boleh tetap direkonsiliasi/retained, tetapi jangan mendorong operator membuat tiket baru di GABAH setelah cutover.
+- Pengaturan sistem memuat SLA. Pastikan SLA tiket tidak lagi menjadi konfigurasi GABAH; SLA aset/maintenance (jika ada) harus dibedakan.
+- Daftar kontrol menu pada Role & Hak Akses masih memasukkan `meeting_rooms` dan `tickets`. Setelah keputusan cutover, keduanya harus dihapus dari menu permission yang dapat diberikan, tanpa menghapus catatan audit atau permission historis sebelum dependensinya diperiksa.
+- ContractsView masih memiliki aksi “Buat Tiket Terkait” yang memanggil permission `tickets.create`. Ini harus diganti dengan referensi eksternal atau dihilangkan setelah format referensi aplikasi tiket resmi diputuskan.
+
+### Dampak pada capability Sekretariat Direksi dan Humas
+
+Capability `room_reservations.override_priority`, `room_reservations.documentation.read`, dan notifikasi terkait dokumentasi rapat saat ini terikat pada workflow Meeting Rooms GABAH. Jika proses booking/dokumentasi pindah sepenuhnya ke aplikasi eksternal, capability tersebut tidak boleh dibiarkan sebagai menu aktif yang tidak memiliki fungsi. Jangan menghapus assignment pegawai secara massal: inventarisasi user yang menerima capability, tentukan padanan kewenangan pada aplikasi eksternal, lalu lakukan perubahan melalui proses migrasi dan persetujuan terpisah.
+
+## 10. Referensi kode dan bukti inspeksi
+
+- `src/components/Sidebar.tsx`: definisi 12 menu bisnis dan label Administration “10 Sub-Modul”.
+- `src/navigation/roleNavigation.ts`: permission navigasi untuk 12 tab.
+- `server/migrations/042_module_lifecycle_registry.sql`: registry 12 modul aktif.
+- `src/components/modals/AdministrationModal.tsx`: 12 section administrasi, kontrol permission menu, master, notifikasi, audit, ekspor, health, dan module lifecycle.
+- `src/components/views/AssetsView.tsx`, `MyAssetsView.tsx`, `LoansView.tsx`, `MaintenanceView.tsx`, `LicensesView.tsx`, `ContractsView.tsx`, `VendorsView.tsx`, `KnowledgeBaseView.tsx`, `ReportsView.tsx`, `TicketsView.tsx`, `MeetingRoomsView.tsx`, `DashboardView.tsx`: komponen view yang saat ini dihubungkan oleh `src/App.tsx`.
+- `server.ts` dan `server/services.ts`: endpoint dan service native tiket serta reservasi meeting masih tersedia; keduanya belum sekadar tautan ke aplikasi eksternal.
