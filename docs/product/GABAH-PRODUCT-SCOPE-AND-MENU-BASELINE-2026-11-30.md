@@ -119,7 +119,7 @@ Jangan tampilkan menu manajemen aset, vendor, kontrak, laporan, atau administras
 
 - [x] Branch audit dibuat dari `main`.
 - [x] 12 menu native dipetakan dari sidebar, module registry, dan komponen view.
-- [ ] Audit seluruh submenu Administration dan seluruh referensi tiket/meeting di frontend/backend.
+- [x] Audit seluruh submenu Administration dan titik referensi tiket/meeting yang ditemukan pada frontend/backend.
 - [ ] Inventaris data dan endpoint terdampak.
 - [ ] Konfirmasi batas produk dan system of record dengan pemilik proses.
 - [ ] Implementasi menu/module/permission tanpa menghapus histori.
