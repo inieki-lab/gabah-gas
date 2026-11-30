@@ -65,3 +65,8 @@ Repository creation is pending because the connected GitHub operations currently
 - G6: production deployment and monitored cutover.
 
 No gate is considered passed without a commit SHA and recorded test evidence.
+
+## Preparation evidence
+
+- [Legacy source baseline and conflict register](./SOURCE-BASELINE-AND-CONFLICT-REGISTER.md) — concrete source-tree evidence, excluded-workflow dependencies, documentation freshness risks, extraction sequence and review limitations.
+- [Legacy documentation migration map](./LEGACY-DOCUMENTATION-MIGRATION-MAP.md) — disposition of existing documentation before V2 migration.
